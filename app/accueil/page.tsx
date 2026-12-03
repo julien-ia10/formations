@@ -5,7 +5,7 @@ import { infosVente, prixDuJour } from '@/lib/reglages';
 import { IconeInstagram, IconeYouTube } from './morceaux';
 import { Newsletter } from '@/app/newsletter/formulaire';
 
-export const metadata = { title: 'Julien Massey · L’IA qui travaille pour toi', robots: { index: false } };
+export const metadata = { title: { absolute: 'Julien Massey · L’IA qui travaille pour toi' }, robots: { index: false } };
 export const revalidate = 3600;
 
 const euros = (c: number) => (c / 100).toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' €';
