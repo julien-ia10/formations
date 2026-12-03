@@ -1,0 +1,75 @@
+import Link from 'next/link';
+import { PRODUITS, toutesLesLecons } from '@/lib/catalogue';
+import { lireReglages, lireVentes, encaisse, euros } from '@/lib/admin/donnees';
+import { prixDuJour } from '@/lib/reglages';
+import { videoDe } from '@/lib/catalogue';
+import { EnTete, Tuile } from '../tuile';
+import { enregistrerProduit } from '../actions';
+
+export const metadata = { title: 'Produits' };
+
+const pourChamp = (c?: number | null) => (c ? String(c / 100).replace('.', ',') : '');
+function dateLocale(iso?: string | null) {
+  if (!iso) return '';
+  const d = new Date(new Date(iso).getTime() + 3600000); // heure de Paris (hiver)
+  return d.toISOString().slice(0, 16);
+}
+
+export default async function Produits({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
+  const sp = await searchParams;
+  const [ventes, reglages] = await Promise.all([lireVentes(), lireReglages()]);
+
+  return (
+    <>
+      <EnTete titre="Produits" sous="Tes formations, leurs chiffres et leur prix." />
+      {sp.erreur && <p className="code-ko" role="alert">{sp.erreur}</p>}
+      {sp.ok && <p className="code-ok" role="status">Enregistré. Le nouveau prix s’applique tout de suite à la page de commande.</p>}
+      {PRODUITS.map((p) => {
+        const r = reglages.find((x) => x.slug === p.slug);
+        const infos = { prix: r?.prix ?? p.prix, prixBarre: r?.prix_barre ?? p.prixBarre, finLancement: r?.fin_lancement ?? p.finLancement, enVente: r?.en_vente ?? true };
+        const siennes = ventes.filter((v) => v.produit === p.slug);
+        const eleves = new Set(siennes.filter((v) => v.statut === 'actif').map((v) => v.email)).size;
+        const lecons = toutesLesLecons(p);
+        const avecVideo = lecons.filter((l) => videoDe(p.slug, l)).length;
+        return (
+          <section key={p.slug} className="admin-bloc produit-admin">
+            <div className="produit-tete">
+              {p.image && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={p.image} alt="" width={64} height={64} />
+              )}
+              <div>
+                <h2>{p.nom}</h2>
+                <p className="muted">{p.accroche}</p>
+              </div>
+              <span className={`pastille ${infos.enVente ? 'client' : 'alerte'}`}>{infos.enVente ? 'En vente' : 'Hors vente'}</span>
+            </div>
+            <div className="tuiles">
+              <Tuile titre="Prix aujourd’hui" valeur={euros(prixDuJour(infos), true)} detail={infos.prixBarre ? `puis ${euros(infos.prixBarre)}` : undefined} />
+              <Tuile titre="Revenu total" valeur={euros(encaisse(siennes))} />
+              <Tuile titre="Élèves" valeur={String(eleves)} />
+              <Tuile titre="Leçons" valeur={String(lecons.length)} detail={`${avecVideo} avec vidéo`} />
+            </div>
+            <div className="liens-produit">
+              <Link href={p.pageVente} target="_blank">Page de vente ↗</Link>
+              <Link href={`/commander/${p.slug}`} target="_blank">Page de commande ↗</Link>
+              <Link href={`/espace/${p.slug}`} target="_blank">Espace membre ↗</Link>
+            </div>
+            <details className="reglages">
+              <summary>Modifier le prix ou la mise en vente</summary>
+              <form action={enregistrerProduit} className="formulaire-admin grille-champs">
+                <input type="hidden" name="slug" value={p.slug} />
+                <label>Prix de lancement (€)<input name="prix" inputMode="decimal" defaultValue={pourChamp(infos.prix)} required /></label>
+                <label>Prix normal (€)<input name="prixBarre" inputMode="decimal" defaultValue={pourChamp(infos.prixBarre)} /></label>
+                <label>Fin du lancement (heure de Paris)<input name="finLancement" type="datetime-local" defaultValue={dateLocale(infos.finLancement)} /></label>
+                <label className="case"><input type="checkbox" name="enVente" defaultChecked={infos.enVente} /> En vente</label>
+                <button className="btn">Enregistrer</button>
+              </form>
+              <p className="muted petit-texte">Le prix affiché sur la page de vente reste celui du texte de la page : pense à le changer aussi si tu changes le prix ici.</p>
+            </details>
+          </section>
+        );
+      })}
+    </>
+  );
+}

@@ -4,7 +4,6 @@ const nextConfig = {
   async redirects() {
     return [
       { source: '/', destination: '/claude-360/', permanent: false },
-      { source: '/claude-360', destination: '/claude-360/', permanent: true },
     ];
   },
   async rewrites() {

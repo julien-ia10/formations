@@ -5,8 +5,9 @@ import { envoyerModele } from '@/lib/brevo';
 import { siteUrl } from '@/lib/env';
 import { APERCU } from '@/lib/apercu';
 import { produit as trouverProduit } from '@/lib/catalogue';
+import { lienAcces } from '@/lib/lien-acces';
 
-async function creerCompte(email: string) {
+export async function creerCompte(email: string) {
   const admin = supabaseAdmin();
   const { error } = await admin.auth.admin.createUser({ email, email_confirm: true });
   if (error && error.code !== 'email_exists' && !/already/i.test(error.message)) throw error;
@@ -28,47 +29,98 @@ export function lienConnexion(tokenHash: string, suite = '/espace') {
   return `${siteUrl()}/auth/confirmer?${p.toString()}`;
 }
 
-// Enregistre un achat payé (appelé par le webhook Stripe ET par la page merci : sans doublon).
-export async function enregistrerAchat(sessionId: string) {
-  const s = await stripe().checkout.sessions.retrieve(sessionId);
-  if (s.payment_status !== 'paid') return null;
-  const email = (s.customer_details?.email || s.customer_email || '').trim().toLowerCase();
-  const slug = s.metadata?.produit;
-  if (!email || !slug || !trouverProduit(slug)) throw new Error(`Session incomplète : ${sessionId}`);
-
+// Donne accès à un ou plusieurs produits (achat Stripe, ou commande gratuite avec un coupon à 100 %).
+// Sans doublon : la clé (session, produit) est unique.
+export async function accorderAcces(a: {
+  email: string;
+  nom?: string | null;
+  pays?: string | null;
+  session: string;
+  paiement?: string | null;
+  lignes: { produit: string; montant: number }[];
+  devise?: string | null;
+  coupon?: string | null;
+  remise?: number;
+  facture?: string | null;
+}) {
+  const email = a.email.trim().toLowerCase();
   const userId = await creerCompte(email);
   const admin = supabaseAdmin();
+  const lignes = a.lignes.filter((l) => trouverProduit(l.produit));
   const { data: insere, error } = await admin
     .from('achats')
     .upsert(
-      {
+      lignes.map((l, i) => ({
         user_id: userId,
         email,
-        produit: slug,
-        stripe_session: s.id,
-        stripe_paiement: typeof s.payment_intent === 'string' ? s.payment_intent : s.payment_intent?.id,
-        montant: s.amount_total,
-        devise: s.currency,
-      },
-      { onConflict: 'stripe_session', ignoreDuplicates: true },
+        produit: l.produit,
+        stripe_session: a.session,
+        stripe_paiement: a.paiement ?? null,
+        montant: l.montant,
+        devise: a.devise ?? 'eur',
+        nom: a.nom ?? null,
+        pays: a.pays ?? null,
+        coupon: i === 0 ? (a.coupon ?? null) : null,
+        remise: i === 0 ? (a.remise ?? 0) : 0,
+        facture: a.facture ?? null,
+      })),
+      { onConflict: 'stripe_session,produit', ignoreDuplicates: true },
     )
     .select('id');
   if (error) throw error;
   const nouveau = (insere?.length ?? 0) > 0;
 
+  // Audience : l'acheteur est (ou reste) dans les contacts.
+  await admin
+    .from('contacts')
+    .upsert({ email, prenom: (a.nom || '').split(' ')[0] || null, source: 'achat', produit: lignes[0]?.produit, vu_le: new Date().toISOString() }, { onConflict: 'email' })
+    .then(({ error: e }) => e && console.error('Contact', e));
+
   if (nouveau) {
-    const p = trouverProduit(slug)!;
-    const prenom = (s.customer_details?.name || '').split(' ')[0];
+    if (a.coupon) await admin.rpc('utiliser_coupon', { c: a.coupon }).then(({ error: e }) => e && console.error('Coupon', e));
+    const noms = lignes.map((l) => trouverProduit(l.produit)!.nom).join(' + ');
+    const prenom = (a.nom || '').split(' ')[0];
     const modele = Number(process.env.BREVO_TEMPLATE_BIENVENUE || process.env.BREVO_TEMPLATE_CONNEXION);
-    // Pas de jeton dans ce mail (il expirerait) : il mène à la page de connexion, e-mail pré-rempli.
     await envoyerModele({
       a: email,
-      nom: s.customer_details?.name || undefined,
+      nom: a.nom || undefined,
       modele,
-      params: { prenom, produit: p.nom, lien: `${siteUrl()}/connexion?email=${encodeURIComponent(email)}` },
+      params: { prenom, produit: noms, lien: lienAcces(email, `/espace/${lignes[0].produit}`) },
     }).catch((e) => console.error('Mail de bienvenue', e));
   }
-  return { email, userId, produit: slug, creeLe: s.created };
+  return { email, userId, produit: lignes[0]?.produit, nouveau };
+}
+
+// Enregistre un achat payé (appelé par le webhook Stripe ET par la page merci : sans doublon).
+export async function enregistrerAchat(sessionId: string) {
+  const s = await stripe().checkout.sessions.retrieve(sessionId, { expand: ['line_items.data.price.product'] });
+  if (s.payment_status !== 'paid') return null;
+  const email = (s.customer_details?.email || s.customer_email || '').trim().toLowerCase();
+  const principal = s.metadata?.produit;
+  if (!email || !principal || !trouverProduit(principal)) throw new Error(`Session incomplète : ${sessionId}`);
+
+  const lignes: { produit: string; montant: number }[] = [];
+  for (const li of s.line_items?.data ?? []) {
+    const prod = li.price?.product;
+    const slug = prod && typeof prod === 'object' && !('deleted' in prod && prod.deleted) ? (prod as { metadata?: Record<string, string> }).metadata?.produit : undefined;
+    if (slug) lignes.push({ produit: slug, montant: li.amount_total });
+  }
+  if (lignes.length === 0) lignes.push({ produit: principal, montant: s.amount_total ?? 0 });
+  lignes.sort((a, b) => (a.produit === principal ? -1 : b.produit === principal ? 1 : 0));
+
+  const r = await accorderAcces({
+    email,
+    nom: s.customer_details?.name,
+    pays: s.customer_details?.address?.country,
+    session: s.id,
+    paiement: typeof s.payment_intent === 'string' ? s.payment_intent : s.payment_intent?.id,
+    lignes,
+    devise: s.currency,
+    coupon: s.metadata?.coupon || null,
+    remise: Number(s.metadata?.remise || 0),
+    facture: typeof s.invoice === 'string' ? s.invoice : s.invoice?.id,
+  });
+  return { ...r, creeLe: s.created };
 }
 
 export async function aAcces(userId: string, slug: string) {

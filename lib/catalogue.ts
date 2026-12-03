@@ -11,10 +11,15 @@ export type Lecon = {
 
 export type Module = { titre: string; resultat?: string; lecons: Lecon[] };
 
+// Offre complémentaire proposée sur la page de commande (case à cocher).
+export type OffreEnPlus = { produit: string; prix: number; texte: string; badge?: string };
+
 export type Produit = {
   slug: string;
   nom: string;
   accroche: string;
+  image?: string; // chemin dans public/, affiché à la commande et sur Stripe
+  offresEnPlus?: OffreEnPlus[];
   prix: number; // en centimes, TTC
   prixBarre?: number; // prix normal, appliqué après la fin du lancement
   finLancement?: string; // date ISO
@@ -31,6 +36,8 @@ export const PRODUITS: Produit[] = [
     prixBarre: 29700,
     finLancement: '2026-12-14T00:00:00+01:00',
     pageVente: '/claude-360/',
+    image: '/claude-360/logo.png',
+    offresEnPlus: [],
     modules: [
       {
         titre: 'Démarrer',

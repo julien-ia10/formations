@@ -9,7 +9,7 @@ export const metadata = { title: 'Connexion' };
 
 export default async function Connexion({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const sp = await searchParams;
-  if (!APERCU && (await utilisateurConnecte())) redirect('/espace');
+  if (!APERCU && (await utilisateurConnecte())) redirect(sp.suite?.startsWith('/') && !sp.suite.startsWith('//') ? sp.suite : '/espace');
   return (
     <>
       <Entete connecte={false} />
@@ -33,8 +33,12 @@ export default async function Connexion({ searchParams }: { searchParams: Promis
             </div>
           ) : (
             <form action={demanderLien} className="carte" style={{ marginTop: 24 }}>
+              {sp.suite && <input type="hidden" name="suite" value={sp.suite} />}
               {sp.erreur === 'email' && <p style={{ color: 'var(--orange)', marginTop: 0 }}>Cette adresse e-mail ne semble pas valide.</p>}
               {sp.erreur === 'envoi' && <p style={{ color: 'var(--orange)', marginTop: 0 }}>L’envoi a échoué. Réessaie dans une minute.</p>}
+              {sp.erreur === 'expire' && (
+                <p style={{ color: 'var(--orange)', marginTop: 0 }}>Ce lien d’accès a plus de 14 jours. Reçois-en un nouveau en 1 clic.</p>
+              )}
               {sp.erreur === 'lien' && (
                 <p style={{ color: 'var(--orange)', marginTop: 0 }}>Ce lien a expiré ou a déjà servi. Demande un nouveau lien.</p>
               )}
