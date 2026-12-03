@@ -1,0 +1,56 @@
+:root {
+  --bg: #FFFBF4; --texte: #1A1A1A; --orange: #E8743B; --hl: #FFD9B8; --vert: #2E9E6B;
+  --muted: #6B6B6B; --carte: #FFFFFF; --ligne: #EFE6D8;
+  --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #121110; --texte: #F4EFE8; --vert: #4CC38A; --muted: #A39B90; --carte: #1B1917; --ligne: #2E2A26; --hl: #5a3a24; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--texte); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.haut { display: flex; justify-content: space-between; align-items: center; max-width: 1080px; margin: 0 auto; padding: 20px 16px; }
+.marque { font-family: var(--serif); font-weight: 700; font-size: 20px; text-decoration: none; }
+.marque em { color: var(--orange); }
+.haut nav { display: flex; gap: 16px; font-size: 14px; color: var(--muted); }
+.haut nav a { text-decoration: none; }
+.page { max-width: 1080px; margin: 0 auto; padding: 8px 16px 80px; }
+.etroit { max-width: 440px; margin: 8vh auto 0; }
+h1, h2, h3 { font-family: var(--serif); line-height: 1.2; margin: 0 0 12px; }
+h1 { font-size: clamp(28px, 5vw, 40px); }
+.muted { color: var(--muted); }
+.carte { background: var(--carte); border: 1px solid var(--ligne); border-radius: 16px; padding: 24px; }
+.btn { display: inline-block; background: var(--orange); color: #fff; border: 0; border-radius: 999px; padding: 14px 28px; font: 600 16px var(--sans); cursor: pointer; text-decoration: none; text-align: center; }
+.btn:hover { filter: brightness(1.05); }
+.btn.secondaire { background: transparent; color: var(--texte); border: 1px solid var(--ligne); }
+input[type=email] { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--ligne); background: var(--bg); color: var(--texte); font: 16px var(--sans); margin: 8px 0 16px; }
+label { font-weight: 600; font-size: 14px; }
+.ok { background: color-mix(in srgb, var(--vert) 12%, transparent); border: 1px solid color-mix(in srgb, var(--vert) 40%, transparent); padding: 14px 16px; border-radius: 12px; }
+.grille { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.barre { height: 6px; background: var(--ligne); border-radius: 99px; overflow: hidden; margin: 12px 0 4px; }
+.barre span { display: block; height: 100%; background: var(--orange); }
+.cours { display: grid; gap: 24px; grid-template-columns: 1fr; }
+@media (min-width: 900px) { .cours { grid-template-columns: minmax(0, 1fr) 320px; } }
+.lecteur { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 16px; overflow: hidden; }
+.lecteur iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.lecteur .vide { position: absolute; inset: 0; display: grid; place-items: center; color: #bbb; font-size: 15px; padding: 16px; text-align: center; }
+.sommaire { font-size: 14px; }
+.sommaire h3 { font-size: 15px; margin: 20px 0 6px; }
+.sommaire h3 small { color: var(--orange); font-family: var(--serif); font-style: italic; margin-right: 6px; }
+.sommaire a { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; text-decoration: none; }
+.sommaire a:hover { background: var(--carte); }
+.sommaire a.actif { background: var(--carte); outline: 1px solid var(--ligne); font-weight: 600; }
+.coche { flex: 0 0 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--ligne); margin-top: 1px; display: grid; place-items: center; font-size: 11px; color: #fff; }
+.coche.fait { background: var(--vert); border-color: var(--vert); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin: 20px 0; }
+.notes { line-height: 1.7; }
+.notes p { margin: 0 0 12px; }
+.fichiers a { display: inline-block; margin: 4px 8px 4px 0; padding: 8px 14px; border: 1px solid var(--ligne); border-radius: 999px; text-decoration: none; font-size: 14px; }
+.module { margin-top: 28px; }
+.module h2 { font-size: 22px; }
+.module h2 small { color: var(--orange); font-style: italic; font-size: 16px; margin-right: 8px; }
+.liste a { display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--ligne); text-decoration: none; }
+.liste a:last-child { border-bottom: 0; }
+.liste a:hover { background: color-mix(in srgb, var(--orange) 5%, transparent); }
+.pied { text-align: center; font-size: 13px; color: var(--muted); padding: 32px 16px; }
