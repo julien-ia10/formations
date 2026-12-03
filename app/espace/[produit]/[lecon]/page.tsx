@@ -4,9 +4,11 @@ import { Entete } from '@/app/entete';
 import { utilisateurConnecte } from '@/lib/supabase/server';
 import { aAcces } from '@/lib/acces';
 import { produit, toutesLesLecons, videoDe } from '@/lib/catalogue';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { leconsFaites } from '@/lib/progression';
 import { lienVideo } from '@/lib/video';
+import { APERCU } from '@/lib/apercu';
 import { basculerFait } from './actions';
+import { fr } from '@/lib/typo';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,8 +26,7 @@ export default async function Lecon({ params }: { params: Promise<{ produit: str
   if (!user) redirect('/connexion');
   if (!(await aAcces(user.id, slug))) redirect('/espace');
 
-  const { data: prog } = await supabaseAdmin().from('progression').select('lecon').eq('user_id', user.id).eq('produit', slug);
-  const faites = new Set((prog ?? []).map((x) => x.lecon as string));
+  const faites = await leconsFaites(user.id, slug);
   const fait = faites.has(l.slug);
   const prec = lecons[i - 1];
   const suiv = lecons[i + 1];
@@ -40,7 +41,13 @@ export default async function Lecon({ params }: { params: Promise<{ produit: str
         <div className="cours">
           <div>
             <div className="lecteur">
-              {video ? (
+              {APERCU ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/claude-360/video-apercu.jpg" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <span className="lecture" aria-hidden>▶</span>
+                </>
+              ) : video ? (
                 <iframe
                   src={lienVideo(video)}
                   allow="autoplay; fullscreen; picture-in-picture; clipboard-write"
@@ -52,7 +59,7 @@ export default async function Lecon({ params }: { params: Promise<{ produit: str
                 <div className="vide">La vidéo de cette leçon arrive très bientôt.</div>
               )}
             </div>
-            <h1 style={{ marginTop: 20, fontSize: 28 }}>{l.titre}</h1>
+            <h1 className="titre-lecon">{fr(l.titre)}</h1>
             <div className="actions">
               <form action={basculerFait}>
                 <input type="hidden" name="produit" value={slug} />
@@ -62,7 +69,7 @@ export default async function Lecon({ params }: { params: Promise<{ produit: str
                   {fait ? '✓ Terminée' : suiv ? 'Terminer et passer à la suite' : 'Marquer comme terminée'}
                 </button>
               </form>
-              <div style={{ display: 'flex', gap: 12 }}>
+              <div className="nav-lecons">
                 {prec && <Link className="btn secondaire" href={`/espace/${slug}/${prec.slug}`}>← Précédente</Link>}
                 {suiv && <Link className="btn secondaire" href={`/espace/${slug}/${suiv.slug}`}>Suivante →</Link>}
               </div>
@@ -83,11 +90,11 @@ export default async function Lecon({ params }: { params: Promise<{ produit: str
           <aside className="sommaire">
             {p.modules.map((m, mi) => (
               <div key={m.titre}>
-                <h3><small>{String(mi + 1).padStart(2, '0')}</small>{m.titre}</h3>
+                <h3><small>{String(mi + 1).padStart(2, '0')}</small>{fr(m.titre)}</h3>
                 {m.lecons.map((x) => (
                   <Link key={x.slug} href={`/espace/${slug}/${x.slug}`} className={x.slug === l.slug ? 'actif' : ''}>
                     <span className={`coche${faites.has(x.slug) ? ' fait' : ''}`}>{faites.has(x.slug) ? '✓' : ''}</span>
-                    <span>{x.titre}</span>
+                    <span>{fr(x.titre)}</span>
                   </Link>
                 ))}
               </div>

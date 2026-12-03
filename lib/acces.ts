@@ -3,6 +3,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { stripe } from '@/lib/stripe';
 import { envoyerModele } from '@/lib/brevo';
 import { siteUrl } from '@/lib/env';
+import { APERCU } from '@/lib/apercu';
 import { produit as trouverProduit } from '@/lib/catalogue';
 
 async function creerCompte(email: string) {
@@ -71,6 +72,7 @@ export async function enregistrerAchat(sessionId: string) {
 }
 
 export async function aAcces(userId: string, slug: string) {
+  if (APERCU) return true;
   const { data } = await supabaseAdmin()
     .from('achats')
     .select('id')
@@ -82,6 +84,7 @@ export async function aAcces(userId: string, slug: string) {
 }
 
 export async function mesProduits(userId: string) {
+  if (APERCU) return ['claude-360'];
   const { data } = await supabaseAdmin().from('achats').select('produit').eq('user_id', userId).eq('statut', 'actif');
   return [...new Set((data ?? []).map((a) => a.produit as string))];
 }

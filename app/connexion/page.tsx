@@ -3,12 +3,13 @@ import { redirect } from 'next/navigation';
 import { Entete } from '@/app/entete';
 import { utilisateurConnecte } from '@/lib/supabase/server';
 import { demanderLien } from './actions';
+import { APERCU } from '@/lib/apercu';
 
 export const metadata = { title: 'Connexion' };
 
 export default async function Connexion({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const sp = await searchParams;
-  if (await utilisateurConnecte()) redirect('/espace');
+  if (!APERCU && (await utilisateurConnecte())) redirect('/espace');
   return (
     <>
       <Entete connecte={false} />
