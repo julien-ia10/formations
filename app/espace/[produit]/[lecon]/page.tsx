@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Entete } from '@/app/entete';
 import { utilisateurConnecte } from '@/lib/supabase/server';
 import { aAcces } from '@/lib/acces';
-import { produit, toutesLesLecons } from '@/lib/catalogue';
+import { produit, toutesLesLecons, videoDe } from '@/lib/catalogue';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { lienVideo } from '@/lib/video';
 import { basculerFait } from './actions';
@@ -18,6 +18,7 @@ export default async function Lecon({ params }: { params: Promise<{ produit: str
   const i = lecons.findIndex((l) => l.slug === ls);
   if (i < 0) notFound();
   const l = lecons[i];
+  const video = videoDe(slug, l);
 
   const user = await utilisateurConnecte();
   if (!user) redirect('/connexion');
@@ -39,9 +40,9 @@ export default async function Lecon({ params }: { params: Promise<{ produit: str
         <div className="cours">
           <div>
             <div className="lecteur">
-              {l.video ? (
+              {video ? (
                 <iframe
-                  src={lienVideo(l.video)}
+                  src={lienVideo(video)}
                   allow="autoplay; fullscreen; picture-in-picture; clipboard-write"
                   allowFullScreen
                   title={l.titre}

@@ -3,7 +3,7 @@
 export type Lecon = {
   slug: string;
   titre: string;
-  video?: string; // identifiant Vimeo (ou "id:hash")
+  video?: string; // identifiant Vimeo (ou "id:hash"). Préférer la variable VIDEOS_<PRODUIT> (dépôt public).
   duree?: string; // ex. "12 min"
   texte?: string; // notes sous la vidéo (texte simple, paragraphes séparés par une ligne vide)
   fichiers?: { nom: string; url: string }[];
@@ -36,9 +36,10 @@ export const PRODUITS: Produit[] = [
         titre: 'Démarrer',
         resultat: 'Claude installé et bien réglé.',
         lecons: [
-          { slug: 'telecharger-application', titre: "Télécharger l'application" },
-          { slug: 'choisir-abonnement', titre: "Choisir l'abonnement le plus rentable" },
-          { slug: 'parametrages', titre: 'Les meilleurs paramétrages' },
+          { slug: 'telecharger-application', titre: "Télécharger l'application", duree: '2 min' },
+          { slug: 'choisir-abonnement', titre: "Choisir l'abonnement le plus rentable", duree: '6 min' },
+          { slug: 'chat-ou-code', titre: 'Claude Chat ou Claude Code ?', duree: '5 min' },
+          { slug: 'parametrages', titre: 'Les meilleurs paramétrages', duree: '11 min' },
           { slug: 'choisir-modele', titre: 'Choisir le bon modèle' },
         ],
       },
@@ -55,8 +56,9 @@ export const PRODUITS: Produit[] = [
         titre: 'Tes outils prêts à l’emploi',
         resultat: 'Tu installes, tu utilises.',
         lecons: [
-          { slug: 'skills', titre: '+500 skills à réutiliser' },
-          { slug: 'connecteurs', titre: '+300 connecteurs' },
+          { slug: 'skills-masterclass', titre: 'Skills : la masterclass', duree: '21 min' },
+          { slug: 'skills', titre: '+500 skills à réutiliser', duree: '7 min' },
+          { slug: 'connecteurs', titre: '+300 connecteurs', duree: '2 min' },
           { slug: 'prompts-du-quotidien', titre: '20 prompts du quotidien' },
         ],
       },
@@ -64,37 +66,51 @@ export const PRODUITS: Produit[] = [
         titre: 'Automatiser',
         resultat: 'Claude travaille sans toi.',
         lecons: [
-          { slug: 'connecteurs-mcp', titre: 'Connecteurs et MCP' },
-          { slug: 'taches-planifiees', titre: 'Tâches planifiées' },
+          { slug: 'connecteurs-mcp', titre: 'Connecteurs et MCP', duree: '13 min' },
+          { slug: 'taches-planifiees', titre: 'Tâches planifiées', duree: '7 min' },
           { slug: 'newsletter-ia-automatique', titre: 'Ta newsletter IA automatique' },
-          { slug: 'automatiser-navigateur', titre: 'Automatiser ton navigateur' },
+          { slug: 'automatiser-navigateur', titre: 'Automatiser ton navigateur', duree: '12 min' },
+          { slug: 'cowork', titre: 'Masterclass Cowork', duree: '17 min' },
         ],
       },
       {
         titre: 'Aller plus loin',
         resultat: 'Les usages avancés.',
         lecons: [
-          { slug: 'claude-code-18-minutes', titre: 'Claude Code en 18 minutes' },
-          { slug: '8-commandes', titre: '8 commandes indispensables' },
-          { slug: 'claude-code-terminal', titre: 'Claude Code dans le terminal' },
-          { slug: 'routines', titre: 'Les routines' },
-          { slug: 'equipes-agents', titre: "Les équipes d'agents" },
-          { slug: 'claude-design', titre: 'Claude Design' },
+          { slug: 'claude-code-18-minutes', titre: 'Claude Code en 18 minutes', duree: '18 min' },
+          { slug: '8-commandes', titre: '8 commandes indispensables', duree: '4 min' },
+          { slug: 'claude-code-terminal', titre: 'Claude Code dans le terminal', duree: '7 min' },
+          { slug: 'routines', titre: 'Les routines', duree: '11 min' },
+          { slug: 'equipes-agents', titre: "Les équipes d'agents", duree: '10 min' },
+          { slug: 'claude-design', titre: 'Claude Design', duree: '15 min' },
         ],
       },
       {
         titre: 'Sans risques',
         resultat: 'Tes données protégées.',
         lecons: [
-          { slug: 'securite-confidentialite', titre: 'Sécurité et confidentialité' },
-          { slug: 'limite', titre: 'Ne plus jamais atteindre la limite' },
+          { slug: 'securite-confidentialite', titre: 'Sécurité et confidentialité', duree: '15 min' },
+          { slug: 'limite', titre: 'Ne plus jamais atteindre la limite', duree: '17 min' },
         ],
       },
       {
         titre: 'Bonus',
         lecons: [
-          { slug: '25-astuces', titre: 'Mes 25 meilleures astuces Claude' },
-          { slug: 'fondamentaux-ia', titre: "Les fondamentaux de l'IA" },
+          { slug: '25-astuces', titre: 'Mes 25 meilleures astuces Claude', duree: '22 min' },
+        ],
+      },
+      {
+        titre: "Bonus de lancement : les fondamentaux de l'IA",
+        lecons: [
+          { slug: 'fondamentaux', titre: "Les fondamentaux de l'IA", duree: '3 min' },
+          { slug: 'llm', titre: "C'est quoi un LLM ?", duree: '7 min' },
+          { slug: 'tokens-fenetre', titre: 'Tokens et fenêtre de contexte', duree: '10 min' },
+          { slug: 'limites-ia', titre: "Les limites de l'IA", duree: '8 min' },
+          { slug: 'quel-llm', titre: 'Quel LLM choisir ?', duree: '6 min' },
+          { slug: 'prompting', titre: 'Bien prompter', duree: '8 min' },
+          { slug: 'agi', titre: "L'AGI", duree: '5 min' },
+          { slug: 'humaniser', titre: 'Humaniser un texte', duree: '3 min' },
+          { slug: 'complaisance', titre: 'La complaisance des IA', duree: '2 min' },
         ],
       },
     ],
@@ -112,4 +128,16 @@ export function toutesLesLecons(p: Produit) {
 export function prixActuel(p: Produit, maintenant = new Date()) {
   if (p.finLancement && p.prixBarre && maintenant >= new Date(p.finLancement)) return p.prixBarre;
   return p.prix;
+}
+
+// Les identifiants vidéo ne sont pas dans le dépôt (public) : ils sont dans la variable
+// d'environnement VIDEOS_CLAUDE_360 = {"slug-lecon": "idVimeo:hash", ...}.
+export function videoDe(produitSlug: string, l: Lecon) {
+  if (l.video) return l.video;
+  try {
+    const map = JSON.parse(process.env[`VIDEOS_${produitSlug.replace(/-/g, '_').toUpperCase()}`] || '{}');
+    return (map[l.slug] as string | undefined) || undefined;
+  } catch {
+    return undefined;
+  }
 }
