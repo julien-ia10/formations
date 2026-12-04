@@ -32,9 +32,9 @@ export default async function Commander({
     nom: o.nom,
     texte: o.texte,
     prix: o.prix,
-    prixNormal: o.prix_barre ?? undefined,
-    badge: o.badge ?? undefined,
-    image: o.image ?? undefined,
+    prixNormal: o.prixNormal,
+    badge: o.badge,
+    image: o.image,
   }));
 
   return (

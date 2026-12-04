@@ -9,7 +9,7 @@ import { siteUrl } from '@/lib/env';
 import { accorderAcces } from '@/lib/acces';
 import { lienAcces } from '@/lib/lien-acces';
 import { APERCU } from '@/lib/apercu';
-import { offresDe, slugOffre } from '@/lib/offres';
+import { offresDe } from '@/lib/offres';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -63,7 +63,7 @@ export async function commander(slug: string, form: FormData): Promise<Resultat>
   type Ligne = { slug: string; nom: string; description: string; image?: string; montant: number };
   const lignes: Ligne[] = [
     { slug: p.slug, nom: p.nom + (code ? ` (code ${code})` : ''), description: p.accroche, image: p.image, montant: prix - remise },
-    ...offres.map((o) => ({ slug: slugOffre(o), nom: o.nom, description: o.texte, image: o.image ?? undefined, montant: o.prix })),
+    ...offres.map((o) => ({ slug: o.slug, nom: o.nom, description: o.texte, image: o.image, montant: o.prix })),
   ];
   const total = lignes.reduce((t, l) => t + l.montant, 0);
 

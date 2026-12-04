@@ -90,21 +90,17 @@ alter table public.coupons enable row level security;
 alter table public.produits_reglages enable row level security;
 -- Aucune politique : seul le serveur (clé secrète) lit et écrit ces tables.
 
--- ===== v3 : upsells (offres complémentaires cochables sur la page de commande) =====
-create table if not exists public.offres (
+-- ===== v3 : upsells. Un upsell = une autre formation du catalogue, proposée à prix réduit sur la commande d'un produit. =====
+create table if not exists public.upsells (
   id uuid primary key default gen_random_uuid(),
-  produit text not null,        -- page de commande où l'offre apparaît (ex. claude-360)
-  nom text not null,
-  texte text not null default '',
-  prix integer not null check (prix >= 50),   -- en centimes
-  prix_barre integer,           -- prix normal affiché barré (optionnel)
-  badge text,                   -- ex. « -50 % »
-  image text,                   -- adresse d'une image (optionnel)
-  donne_acces text,             -- formation débloquée (slug) ; vide = livraison par lien
-  lien text,                    -- lien de livraison envoyé dans le mail de bienvenue (optionnel)
+  produit text not null,       -- formation principale (page de commande)
+  upsell text not null,        -- formation proposée en plus (slug du catalogue)
+  type text not null default 'pourcent' check (type in ('pourcent', 'euros')),
+  valeur integer not null default 0 check (valeur >= 0), -- pourcent : 0-90 ; euros : centimes
+  phrase text,                 -- accroche (sinon celle du catalogue)
   actif boolean not null default true,
   ordre integer not null default 0,
-  cree_le timestamptz not null default now()
+  cree_le timestamptz not null default now(),
+  unique (produit, upsell)
 );
-alter table public.offres enable row level security;
--- Aucune politique : seul le serveur lit et écrit.
+alter table public.upsells enable row level security;

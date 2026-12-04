@@ -224,7 +224,8 @@ label { font-weight: 600; font-size: 14px; }
 button.lien, a.lien { all: unset; cursor: pointer; font-size: 13.5px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 button.lien:hover, a.lien:hover { color: var(--texte); }
 button.lien.danger { color: #C2410C; }
-.actions-ligne { display: flex; gap: 14px; align-items: center; }
+.actions-ligne { white-space: nowrap; }
+.actions-ligne > * + *, .actions-ligne > button.lien { margin-left: 18px; }
 .produit-tete { display: flex; gap: 16px; align-items: center; margin-bottom: 18px; }
 .produit-tete img { border-radius: 14px; object-fit: contain; }
 .produit-tete > div { flex: 1; }
@@ -358,3 +359,10 @@ button.lien.danger { color: #C2410C; }
   .admin .admin-cote, .admin .admin-page { background: #121218; }
   .admin .btn.secondaire { background: transparent; }
 }
+.liste-upsells { list-style: none; padding: 0; margin: 0 0 20px; }
+.liste-upsells li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--ligne); }
+.liste-upsells li div:first-child { display: grid; gap: 2px; min-width: 0; }
+.liste-upsells small { font-size: 13px; }
+.ajout-upsell { max-width: 520px; border-top: 1px solid var(--ligne); padding-top: 18px; }
+.encadre { background: var(--bg); border: 1px dashed var(--ligne); border-radius: 12px; padding: 14px 16px; margin: 0; }
+@media (max-width: 600px) { .liste-upsells li { grid-template-columns: minmax(0, 1fr) auto; } .liste-upsells .coupon-actions { grid-column: 1 / -1; } }
