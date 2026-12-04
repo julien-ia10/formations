@@ -1,18 +1,19 @@
 import { env } from '@/lib/env';
 
-export async function envoyerModele(opts: {
-  a: string;
-  nom?: string;
-  modele: number;
-  params: Record<string, string>;
-}) {
+// Envoi d'un mail transactionnel : HTML très léger + version texte brut (meilleure délivrabilité).
+export async function envoyerMail(opts: { a: string; nom?: string; sujet: string; html: string; texte: string }) {
+  const expediteur = process.env.MAIL_EXPEDITEUR || 'bonjour@julienmassey.com';
   const r = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': env('BREVO_API_KEY'), 'content-type': 'application/json', accept: 'application/json' },
     body: JSON.stringify({
-      templateId: opts.modele,
+      sender: { name: 'Julien Massey', email: expediteur },
+      replyTo: { name: 'Julien Massey', email: expediteur },
       to: [{ email: opts.a, ...(opts.nom ? { name: opts.nom } : {}) }],
-      params: opts.params,
+      subject: opts.sujet,
+      htmlContent: opts.html,
+      textContent: opts.texte,
+      tags: ['transactionnel'],
     }),
   });
   if (!r.ok) throw new Error(`Brevo ${r.status} : ${await r.text()}`);

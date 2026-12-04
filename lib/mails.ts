@@ -1,0 +1,67 @@
+// Mails transactionnels : sobres, presque du texte, un seul lien. Couleur : bleu-violet #544AE6.
+const BLEU = '#544AE6';
+
+function echapper(s: string) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function gabarit(lignes: string[], bouton: { texte: string; lien: string }, apres: string[]) {
+  const p = (t: string) => `<p style="margin:0 0 16px">${t}</p>`;
+  const l = echapper(bouton.lien);
+  return `<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#ffffff">
+<div style="max-width:520px;margin:0 auto;padding:32px 20px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#1a1a1a">
+${lignes.map(p).join('\n')}
+<p style="margin:24px 0"><a href="${l}" style="display:inline-block;background:${BLEU};color:#ffffff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:8px">${echapper(bouton.texte)}</a></p>
+${apres.map(p).join('\n')}
+<p style="margin:0 0 16px;font-size:14px;color:#6b6b7b">Le bouton ne marche pas ? Copie ce lien :<br><a href="${l}" style="color:${BLEU};word-break:break-all">${l}</a></p>
+<p style="margin:24px 0 0">Julien</p>
+</div>
+</body></html>`;
+}
+
+export function mailConnexion(lien: string) {
+  const sujet = 'Ton lien de connexion';
+  const html = gabarit(
+    ['Salut,', 'Voici ton lien pour te connecter à ta formation. Pas de mot de passe à retenir.'],
+    { texte: 'Me connecter', lien },
+    ['Ce lien est valable 1 heure et ne marche qu’une fois. Tu n’as rien demandé ? Ignore ce mail.'],
+  );
+  const texte = `Salut,
+
+Voici ton lien pour te connecter à ta formation. Pas de mot de passe à retenir.
+
+${lien}
+
+Ce lien est valable 1 heure et ne marche qu’une fois. Tu n’as rien demandé ? Ignore ce mail.
+
+Julien`;
+  return { sujet, html, texte };
+}
+
+export function mailBienvenue(opts: { prenom?: string; produit: string; lien: string }) {
+  const salut = opts.prenom ? `Salut ${echapper(opts.prenom)},` : 'Salut,';
+  const sujet = `Ton accès à ${opts.produit}`;
+  const html = gabarit(
+    [salut, `Merci pour ta confiance. Ton accès à <strong>${echapper(opts.produit)}</strong> est prêt.`, 'Clique ici pour ouvrir ta formation :'],
+    { texte: 'Ouvrir ma formation', lien: opts.lien },
+    [
+      'Ce lien te connecte directement pendant 14 jours. Ensuite, connecte-toi sur julienmassey.com/connexion avec cette adresse e-mail.',
+      'Ta facture arrive dans un mail séparé. Une question ? Réponds simplement à ce mail.',
+    ],
+  );
+  const texte = `${opts.prenom ? `Salut ${opts.prenom},` : 'Salut,'}
+
+Merci pour ta confiance. Ton accès à ${opts.produit} est prêt.
+
+Ouvre ta formation ici :
+${opts.lien}
+
+Ce lien te connecte directement pendant 14 jours. Ensuite, connecte-toi sur julienmassey.com/connexion avec cette adresse e-mail.
+
+Ta facture arrive dans un mail séparé. Une question ? Réponds simplement à ce mail.
+
+Julien`;
+  return { sujet, html, texte };
+}

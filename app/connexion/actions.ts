@@ -2,7 +2,8 @@
 import { redirect } from 'next/navigation';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { creerCompte, jetonConnexion, lienConnexion } from '@/lib/acces';
-import { envoyerModele } from '@/lib/brevo';
+import { envoyerMail } from '@/lib/brevo';
+import { mailConnexion } from '@/lib/mails';
 import { estAdmin } from '@/lib/admin';
 
 export async function demanderLien(form: FormData) {
@@ -25,11 +26,8 @@ export async function demanderLien(form: FormData) {
     try {
       if (admin) await creerCompte(email);
       const { tokenHash } = await jetonConnexion(email);
-      await envoyerModele({
-        a: email,
-        modele: Number(process.env.BREVO_TEMPLATE_CONNEXION || 2),
-        params: { lien: lienConnexion(tokenHash, suite) },
-      });
+      const m = mailConnexion(lienConnexion(tokenHash, suite));
+      await envoyerMail({ a: email, sujet: m.sujet, html: m.html, texte: m.texte });
     } catch (e) {
       console.error('Lien de connexion', e);
       redirect('/connexion?erreur=envoi');

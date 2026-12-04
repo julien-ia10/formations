@@ -1,7 +1,8 @@
 import 'server-only';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { stripe } from '@/lib/stripe';
-import { envoyerModele } from '@/lib/brevo';
+import { envoyerMail } from '@/lib/brevo';
+import { mailBienvenue } from '@/lib/mails';
 import { siteUrl } from '@/lib/env';
 import { APERCU } from '@/lib/apercu';
 import { produit as trouverProduit } from '@/lib/catalogue';
@@ -80,12 +81,13 @@ export async function accorderAcces(a: {
     if (a.coupon) await admin.rpc('utiliser_coupon', { c: a.coupon }).then(({ error: e }) => e && console.error('Coupon', e));
     const noms = lignes.map((l) => trouverProduit(l.produit)!.nom).join(' + ');
     const prenom = (a.nom || '').split(' ')[0];
-    const modele = Number(process.env.BREVO_TEMPLATE_BIENVENUE || process.env.BREVO_TEMPLATE_CONNEXION);
-    await envoyerModele({
+    const m = mailBienvenue({ prenom, produit: noms, lien: lienAcces(email, `/espace/${lignes[0].produit}`) });
+    await envoyerMail({
       a: email,
       nom: a.nom || undefined,
-      modele,
-      params: { prenom, produit: noms, lien: lienAcces(email, `/espace/${lignes[0].produit}`) },
+      sujet: m.sujet,
+      html: m.html,
+      texte: m.texte,
     }).catch((e) => console.error('Mail de bienvenue', e));
   }
   return { email, userId, produit: lignes[0]?.produit, nouveau };
