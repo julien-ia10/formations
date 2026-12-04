@@ -24,7 +24,7 @@ export default async function Lecon({ params }: { params: Promise<{ produit: str
 
   const user = await utilisateurConnecte();
   if (!user) redirect('/connexion');
-  if (!(await aAcces(user.id, slug))) redirect('/espace');
+  if (!(await aAcces(user.id, slug, user.email))) redirect('/espace');
 
   const faites = await leconsFaites(user.id, slug);
   const fait = faites.has(l.slug);

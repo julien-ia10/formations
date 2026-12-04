@@ -12,7 +12,7 @@ export async function basculerFait(form: FormData) {
   const fait = form.get('fait') === '1';
   const user = await utilisateurConnecte();
   const p = produit(slug);
-  if (!user || !p || !(await aAcces(user.id, slug))) redirect('/connexion');
+  if (!user || !p || !(await aAcces(user.id, slug, user.email))) redirect('/connexion');
   const lecons = toutesLesLecons(p);
   if (!lecons.some((l) => l.slug === lecon)) return;
   const admin = supabaseAdmin();

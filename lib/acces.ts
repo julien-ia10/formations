@@ -5,7 +5,8 @@ import { envoyerMail } from '@/lib/brevo';
 import { mailBienvenue } from '@/lib/mails';
 import { siteUrl } from '@/lib/env';
 import { APERCU } from '@/lib/apercu';
-import { produit as trouverProduit } from '@/lib/catalogue';
+import { produit as trouverProduit, PRODUITS } from '@/lib/catalogue';
+import { estAdmin } from '@/lib/admin';
 import { lienAcces } from '@/lib/lien-acces';
 
 export async function creerCompte(email: string) {
@@ -126,8 +127,9 @@ export async function enregistrerAchat(sessionId: string) {
   return { ...r, creeLe: s.created };
 }
 
-export async function aAcces(userId: string, slug: string) {
-  if (APERCU) return true;
+// L'admin (ADMIN_EMAILS) a accès à toutes les formations, sans achat.
+export async function aAcces(userId: string, slug: string, email?: string | null) {
+  if (APERCU || estAdmin(email)) return true;
   const { data } = await supabaseAdmin()
     .from('achats')
     .select('id')
@@ -138,8 +140,9 @@ export async function aAcces(userId: string, slug: string) {
   return (data?.length ?? 0) > 0;
 }
 
-export async function mesProduits(userId: string) {
+export async function mesProduits(userId: string, email?: string | null) {
   if (APERCU) return ['claude-360'];
+  if (estAdmin(email)) return PRODUITS.map((p) => p.slug);
   const { data } = await supabaseAdmin().from('achats').select('produit').eq('user_id', userId).eq('statut', 'actif');
   return [...new Set((data ?? []).map((a) => a.produit as string))];
 }

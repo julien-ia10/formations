@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export default async function Espace() {
   const user = await utilisateurConnecte();
   if (!user) redirect('/connexion');
-  const slugs = await mesProduits(user.id);
+  const slugs = await mesProduits(user.id, user.email);
   if (slugs.length === 1) redirect(`/espace/${slugs[0]}`);
   const { data: prog } = await supabaseAdmin().from('progression').select('produit').eq('user_id', user.id);
 
