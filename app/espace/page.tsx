@@ -4,7 +4,8 @@ import { Entete } from '@/app/entete';
 import { utilisateurConnecte } from '@/lib/supabase/server';
 import { mesProduits } from '@/lib/acces';
 import { produit, toutesLesLecons } from '@/lib/catalogue';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { formation } from '@/lib/contenu';
+import { leconsFaites } from '@/lib/progression';
 
 export const metadata = { title: 'Mes formations' };
 export const dynamic = 'force-dynamic';
@@ -13,8 +14,17 @@ export default async function Espace() {
   const user = await utilisateurConnecte();
   if (!user) redirect('/connexion');
   const slugs = await mesProduits(user.id, user.email);
-  if (slugs.length === 1) redirect(`/espace/${slugs[0]}`);
-  const { data: prog } = await supabaseAdmin().from('progression').select('produit').eq('user_id', user.id);
+  const cartes = await Promise.all(
+    slugs.map(async (s) => {
+      const base = produit(s);
+      if (!base) return null;
+      const p = await formation(base);
+      const lecons = toutesLesLecons(p);
+      const faites = await leconsFaites(user.id, s);
+      const n = lecons.filter((l) => faites.has(l.slug)).length;
+      return { p, total: lecons.length, n };
+    }),
+  );
 
   return (
     <>
@@ -30,24 +40,35 @@ export default async function Espace() {
             </p>
           </div>
         ) : (
-          <div className="grille">
-            {slugs.map((s) => {
-              const p = produit(s);
-              if (!p) return null;
-              const total = toutesLesLecons(p).length;
-              const faits = (prog ?? []).filter((x) => x.produit === s).length;
+          <div className="grille-formations">
+            {cartes.map((c) => {
+              if (!c) return null;
+              const { p, total, n } = c;
+              const pc = Math.round((n / Math.max(1, total)) * 100);
               return (
-                <Link key={s} href={`/espace/${s}`} className="carte" style={{ textDecoration: 'none' }}>
-                  <h2 style={{ fontSize: 24 }}>{p.nom}</h2>
-                  <p className="muted" style={{ marginTop: 0 }}>{p.accroche}</p>
-                  <div className="barre"><span style={{ width: `${Math.round((faits / total) * 100)}%` }} /></div>
-                  <small className="muted">{faits} / {total} leçons</small>
+                <Link key={p.slug} href={`/espace/${p.slug}`} className="carte-formation">
+                  <div className="visuel">
+                    {p.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={p.image} alt="" />
+                    ) : (
+                      <span className="initiales" aria-hidden>{p.nom.replace(/^Les? /, '').slice(0, 1).toUpperCase()}</span>
+                    )}
+                  </div>
+                  <div className="corps">
+                    <h2>{p.nom}</h2>
+                    <p className="muted">{p.accroche}</p>
+                    <div className="barre"><span style={{ width: `${pc}%` }} /></div>
+                    <small className="muted">{n} / {total} leçons · {pc} %</small>
+                    <span className="btn">{n === 0 ? 'Commencer' : n === total ? 'Revoir' : 'Continuer'}</span>
+                  </div>
                 </Link>
               );
             })}
           </div>
         )}
       </main>
+      <footer className="pied">Une question ? bonjour@julienmassey.com</footer>
     </>
   );
 }

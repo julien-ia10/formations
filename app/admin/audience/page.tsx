@@ -31,7 +31,7 @@ export default async function Audience({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <EnTete titre="Audience" sous="Toute personne qui a laissé son e-mail sur la page de commande, achat ou non.">
+      <EnTete titre="Audience" sous="Toute personne qui a laissé son e-mail sur la page de commande. Clique sur un e-mail pour voir ce que la personne a regardé.">
         <a className="btn secondaire petit" href={`/admin/export?type=audience&f=${f}`}>Exporter (CSV)</a>
       </EnTete>
       <div className="tuiles">
@@ -63,7 +63,7 @@ export default async function Audience({ searchParams }: { searchParams: Promise
               <tbody>
                 {affiches.map((c) => (
                   <tr key={c.email}>
-                    <td><strong>{c.email}</strong>{c.prenom && <small>{c.prenom}</small>}</td>
+                    <td><Link href={`/admin/audience/${encodeURIComponent(c.email)}`} className="lien-contact"><strong>{c.email}</strong></Link>{c.prenom && <small>{c.prenom}</small>}</td>
                     <td className="nowrap">{dateHeure(c.cree_le)}</td>
                     <td>
                       <span className={`pastille ${estClient(c.email) ? 'client' : ''}`}>{estClient(c.email) ? 'Client' : 'Commande commencée'}</span>

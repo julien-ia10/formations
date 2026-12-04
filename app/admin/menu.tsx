@@ -7,6 +7,7 @@ const LIENS = [
   ['/admin/ventes', 'Ventes', '€'],
   ['/admin/audience', 'Audience', '☺'],
   ['/admin/produits', 'Produits', '▣'],
+  ['/admin/formations', 'Formations', '▤'],
   ['/admin/coupons', 'Coupons', '%'],
   ['/admin/upsells', 'Upsells', '+'],
   ['/admin/site', 'Site', '⌂'],

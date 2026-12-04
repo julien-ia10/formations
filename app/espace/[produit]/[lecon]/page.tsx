@@ -3,31 +3,39 @@ import { notFound, redirect } from 'next/navigation';
 import { Entete } from '@/app/entete';
 import { utilisateurConnecte } from '@/lib/supabase/server';
 import { aAcces } from '@/lib/acces';
+import { estAdmin } from '@/lib/admin';
 import { produit, toutesLesLecons, videoDe } from '@/lib/catalogue';
+import { formation, nettoyerHtml } from '@/lib/contenu';
 import { leconsFaites } from '@/lib/progression';
+import { noterVue } from '@/lib/vues';
 import { lienVideo } from '@/lib/video';
 import { APERCU } from '@/lib/apercu';
 import { basculerFait } from './actions';
+import { Lecteur } from './lecteur';
 import { fr } from '@/lib/typo';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Lecon({ params }: { params: Promise<{ produit: string; lecon: string }> }) {
   const { produit: slug, lecon: ls } = await params;
-  const p = produit(slug);
-  if (!p) notFound();
+  const base = produit(slug);
+  if (!base) notFound();
+  const user = await utilisateurConnecte();
+  if (!user) redirect('/connexion');
+  if (!(await aAcces(user.id, slug, user.email))) redirect('/espace');
+
+  const p = await formation(base);
   const lecons = toutesLesLecons(p);
   const i = lecons.findIndex((l) => l.slug === ls);
   if (i < 0) notFound();
   const l = lecons[i];
   const video = videoDe(slug, l);
-
-  const user = await utilisateurConnecte();
-  if (!user) redirect('/connexion');
-  if (!(await aAcces(user.id, slug, user.email))) redirect('/espace');
+  const admin = estAdmin(user.email);
 
   const faites = await leconsFaites(user.id, slug);
+  noterVue(user.id, slug, l.slug, 0, true);
   const fait = faites.has(l.slug);
+  const nbFaites = lecons.filter((x) => faites.has(x.slug)).length;
   const prec = lecons[i - 1];
   const suiv = lecons[i + 1];
 
@@ -35,8 +43,9 @@ export default async function Lecon({ params }: { params: Promise<{ produit: str
     <>
       <Entete connecte />
       <main className="page">
-        <p className="muted" style={{ fontSize: 14, margin: '0 0 12px' }}>
-          <Link href={`/espace/${slug}`}>{p.nom}</Link> · {l.module}
+        <p className="muted fil" style={{ fontSize: 14, margin: '0 0 12px' }}>
+          <Link href="/espace">Mes formations</Link> · <Link href={`/espace/${slug}`}>{p.nom}</Link> · {fr(l.module)}
+          {admin && <Link className="modifier" href={`/admin/formations/${slug}/${l.slug}`}>✎ Modifier cette leçon</Link>}
         </p>
         <div className="cours">
           <div>
@@ -48,13 +57,7 @@ export default async function Lecon({ params }: { params: Promise<{ produit: str
                   <span className="lecture" aria-hidden>▶</span>
                 </>
               ) : video ? (
-                <iframe
-                  src={lienVideo(video)}
-                  allow="autoplay; fullscreen; picture-in-picture; clipboard-write"
-                  allowFullScreen
-                  title={l.titre}
-                  referrerPolicy="strict-origin-when-cross-origin"
-                />
+                <Lecteur src={lienVideo(video)} titre={l.titre} produit={slug} lecon={l.slug} />
               ) : (
                 <div className="vide">La vidéo de cette leçon arrive très bientôt.</div>
               )}
@@ -65,13 +68,18 @@ export default async function Lecon({ params }: { params: Promise<{ produit: str
                 <input type="hidden" name="produit" value={slug} />
                 <input type="hidden" name="lecon" value={l.slug} />
                 <input type="hidden" name="fait" value={fait ? '0' : '1'} />
-                <button className={fait ? 'btn secondaire' : 'btn'}>
-                  {fait ? '✓ Terminée' : suiv ? 'Terminer et passer à la suite' : 'Marquer comme terminée'}
+                <button className={`valider${fait ? ' fait' : ''}`} aria-pressed={fait}>
+                  <span className="case" aria-hidden>{fait ? '✓' : ''}</span>
+                  {fait ? 'Leçon validée' : 'Valider la leçon'}
                 </button>
               </form>
               <div className="nav-lecons">
                 {prec && <Link className="btn secondaire" href={`/espace/${slug}/${prec.slug}`}>← Précédente</Link>}
-                {suiv && <Link className="btn secondaire" href={`/espace/${slug}/${suiv.slug}`}>Suivante →</Link>}
+                {suiv ? (
+                  <Link className="btn" href={`/espace/${slug}/${suiv.slug}`}>Suivante →</Link>
+                ) : (
+                  <Link className="btn" href={`/espace/${slug}`}>Retour au sommaire</Link>
+                )}
               </div>
             </div>
             {l.fichiers && l.fichiers.length > 0 && (
@@ -81,15 +89,23 @@ export default async function Lecon({ params }: { params: Promise<{ produit: str
                 ))}
               </div>
             )}
-            {l.texte && (
-              <div className="notes">
-                {l.texte.split(/\n\s*\n/).map((para, k) => <p key={k}>{para}</p>)}
-              </div>
+            {l.contenu ? (
+              <div className="notes texte-riche" dangerouslySetInnerHTML={{ __html: nettoyerHtml(l.contenu) }} />
+            ) : (
+              l.texte && (
+                <div className="notes">
+                  {l.texte.split(/\n\s*\n/).map((para, k) => <p key={k}>{para}</p>)}
+                </div>
+              )
             )}
           </div>
           <aside className="sommaire">
+            <div className="progression-mini">
+              <div className="barre"><span style={{ width: `${Math.round((nbFaites / lecons.length) * 100)}%` }} /></div>
+              <small className="muted">{nbFaites} / {lecons.length} leçons validées</small>
+            </div>
             {p.modules.map((m, mi) => (
-              <div key={m.titre}>
+              <div key={mi}>
                 <h3><small>{String(mi + 1).padStart(2, '0')}</small>{fr(m.titre)}</h3>
                 {m.lecons.map((x) => (
                   <Link key={x.slug} href={`/espace/${slug}/${x.slug}`} className={x.slug === l.slug ? 'actif' : ''}>

@@ -6,6 +6,7 @@ export type Lecon = {
   video?: string; // identifiant Vimeo (ou "id:hash"). Préférer la variable VIDEOS_<PRODUIT> (dépôt public).
   duree?: string; // ex. "12 min"
   texte?: string; // notes sous la vidéo (texte simple, paragraphes séparés par une ligne vide)
+  contenu?: string; // bloc texte riche sous la vidéo (HTML nettoyé, écrit dans l'éditeur admin)
   fichiers?: { nom: string; url: string }[];
 };
 
@@ -24,6 +25,9 @@ export type Produit = {
   prixBarre?: number; // prix normal, appliqué après la fin du lancement
   finLancement?: string; // date ISO
   pageVente: string;
+  enVente?: boolean; // false : pas vendue seule (réglable dans l'admin)
+  sourceVideos?: string; // reprend les vidéos d'un autre produit (variable VIDEOS_<AUTRE>)
+  bonus?: { produit: string; pendantLancement?: boolean }[]; // formations offertes avec celle-ci
   modules: Module[];
 };
 
@@ -38,6 +42,8 @@ export const PRODUITS: Produit[] = [
     pageVente: '/claude-360/',
     image: '/claude-360/logo.png',
     offresEnPlus: [],
+    // Bonus de lancement : acheté avant la fin du lancement, Claude 360° donne aussi accès à cette formation.
+    bonus: [{ produit: 'fondamentaux-ia', pendantLancement: true }],
     modules: [
       {
         titre: 'Démarrer',
@@ -106,8 +112,20 @@ export const PRODUITS: Produit[] = [
           { slug: '25-astuces', titre: 'Mes 25 meilleures astuces Claude', duree: '22 min' },
         ],
       },
+    ],
+  },
+  {
+    slug: 'fondamentaux-ia',
+    nom: "Les fondamentaux de l'IA",
+    accroche: "Comprendre l'IA en une heure : LLM, tokens, limites, et comment bien lui parler.",
+    prix: 4700,
+    enVente: false,
+    pageVente: '',
+    sourceVideos: 'claude-360',
+    modules: [
       {
-        titre: "Bonus de lancement : les fondamentaux de l'IA",
+        titre: "Les fondamentaux de l'IA",
+        resultat: "Tu sais comment l'IA marche et comment bien t'en servir.",
         lecons: [
           { slug: 'fondamentaux', titre: "Les fondamentaux de l'IA", duree: '3 min' },
           { slug: 'llm', titre: "C'est quoi un LLM ?", duree: '7 min' },
@@ -128,7 +146,7 @@ export function produit(slug: string) {
   return PRODUITS.find((p) => p.slug === slug);
 }
 
-export function toutesLesLecons(p: Produit) {
+export function toutesLesLecons(p: Pick<Produit, 'modules'>) {
   return p.modules.flatMap((m, i) => m.lecons.map((l) => ({ ...l, module: m.titre, moduleIndex: i })));
 }
 
@@ -142,7 +160,8 @@ export function prixActuel(p: Produit, maintenant = new Date()) {
 export function videoDe(produitSlug: string, l: Lecon) {
   if (l.video) return l.video;
   try {
-    const map = JSON.parse(process.env[`VIDEOS_${produitSlug.replace(/-/g, '_').toUpperCase()}`] || '{}');
+    const src = produit(produitSlug)?.sourceVideos ?? produitSlug;
+    const map = JSON.parse(process.env[`VIDEOS_${src.replace(/-/g, '_').toUpperCase()}`] || '{}');
     return (map[l.slug] as string | undefined) || undefined;
   } catch {
     return undefined;

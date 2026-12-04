@@ -5,6 +5,8 @@ import { Entete } from '@/app/entete';
 import { utilisateurConnecte } from '@/lib/supabase/server';
 import { aAcces } from '@/lib/acces';
 import { produit, toutesLesLecons } from '@/lib/catalogue';
+import { formation } from '@/lib/contenu';
+import { estAdmin } from '@/lib/admin';
 import { leconsFaites } from '@/lib/progression';
 
 export const dynamic = 'force-dynamic';
@@ -18,14 +20,17 @@ export default async function Formation({
 }) {
   const { produit: slug } = await params;
   const sp = await searchParams;
-  const p = produit(slug);
-  if (!p) notFound();
+  const base = produit(slug);
+  if (!base) notFound();
   const user = await utilisateurConnecte();
   if (!user) redirect('/connexion');
   if (!(await aAcces(user.id, slug, user.email))) redirect('/espace');
 
+  const p = await formation(base);
   const faites = await leconsFaites(user.id, slug);
   const lecons = toutesLesLecons(p);
+  const nbFaites = lecons.filter((l) => faites.has(l.slug)).length;
+  const admin = estAdmin(user.email);
   const suivante = lecons.find((l) => !faites.has(l.slug)) ?? lecons[0];
 
   return (
@@ -37,18 +42,22 @@ export default async function Formation({
             <strong>Bienvenue dans {p.nom} !</strong> Ton accès est actif. Un e-mail de confirmation t’attend aussi dans ta boîte.
           </div>
         )}
+        <p className="muted fil" style={{ fontSize: 14, margin: '0 0 12px' }}>
+          <Link href="/espace">Mes formations</Link> · {p.nom}
+          {admin && <Link className="modifier" href={`/admin/formations/${slug}`}>✎ Modifier la formation</Link>}
+        </p>
         <h1>{p.nom}</h1>
         <p className="muted" style={{ marginTop: 0 }}>{p.accroche}</p>
         <div className="barre" style={{ maxWidth: 420 }}>
-          <span style={{ width: `${Math.round((faites.size / lecons.length) * 100)}%` }} />
+          <span style={{ width: `${Math.round((nbFaites / Math.max(1, lecons.length)) * 100)}%` }} />
         </div>
-        <p className="muted" style={{ fontSize: 14 }}>{faites.size} / {lecons.length} leçons terminées</p>
-        <Link className="btn" href={`/espace/${slug}/${suivante.slug}`} style={{ marginTop: 8 }}>
-          {faites.size === 0 ? 'Commencer' : 'Reprendre'} : {fr(suivante.titre)}
-        </Link>
+        <p className="muted" style={{ fontSize: 14 }}>{nbFaites} / {lecons.length} leçons validées</p>
+        {suivante && <Link className="btn" href={`/espace/${slug}/${suivante.slug}`} style={{ marginTop: 8 }}>
+          {nbFaites === 0 ? 'Commencer la formation' : 'Reprendre la formation'}
+        </Link>}
 
         {p.modules.map((m, i) => (
-          <section key={m.titre} className="module">
+          <section key={i} className="module">
             <h2><small>{String(i + 1).padStart(2, '0')}</small>{fr(m.titre)}</h2>
             {m.resultat && <p className="muted" style={{ marginTop: 0 }}>Résultat : {m.resultat}</p>}
             <div className="carte liste" style={{ padding: 0 }}>

@@ -104,3 +104,34 @@ create table if not exists public.upsells (
   unique (produit, upsell)
 );
 alter table public.upsells enable row level security;
+-- ===== v5 : contenu éditable des formations, historique de visionnage =====
+create table if not exists public.formations_contenu (
+  produit text primary key,
+  modules jsonb not null,
+  maj_le timestamptz not null default now()
+);
+alter table public.formations_contenu enable row level security;
+
+create table if not exists public.vues (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  produit text not null,
+  lecon text not null,
+  premiere_vue timestamptz not null default now(),
+  derniere_vue timestamptz not null default now(),
+  ouvertures integer not null default 1,
+  pourcent integer not null default 0,
+  primary key (user_id, produit, lecon)
+);
+alter table public.vues enable row level security;
+create index if not exists vues_user on public.vues(user_id);
+
+create or replace function public.noter_vue(u uuid, p text, l text, pc integer, ouverture boolean)
+returns void language sql security definer set search_path = public as $$
+  insert into public.vues (user_id, produit, lecon, pourcent, ouvertures)
+  values (u, p, l, greatest(0, least(pc, 100)), case when ouverture then 1 else 0 end)
+  on conflict (user_id, produit, lecon) do update set
+    derniere_vue = now(),
+    ouvertures = vues.ouvertures + case when ouverture then 1 else 0 end,
+    pourcent = greatest(vues.pourcent, least(excluded.pourcent, 100));
+$$;
+revoke all on function public.noter_vue(uuid, text, text, integer, boolean) from public, anon, authenticated;

@@ -7,7 +7,7 @@ export type InfosVente = { prix: number; prixBarre?: number; finLancement?: stri
 
 // Prix et mise en vente : réglages de l'admin s'ils existent, sinon ceux du catalogue.
 export async function infosVente(p: Produit): Promise<InfosVente> {
-  const base: InfosVente = { prix: p.prix, prixBarre: p.prixBarre, finLancement: p.finLancement, enVente: true };
+  const base: InfosVente = { prix: p.prix, prixBarre: p.prixBarre, finLancement: p.finLancement, enVente: p.enVente ?? true };
   if (APERCU) return base;
   try {
     const { data } = await supabaseAdmin().from('produits_reglages').select('*').eq('slug', p.slug).maybeSingle();

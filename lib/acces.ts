@@ -7,6 +7,7 @@ import { siteUrl } from '@/lib/env';
 import { APERCU } from '@/lib/apercu';
 import { produit as trouverProduit, PRODUITS } from '@/lib/catalogue';
 import { estAdmin } from '@/lib/admin';
+import { infosVente } from '@/lib/reglages';
 import { lienAcces } from '@/lib/lien-acces';
 
 export async function creerCompte(email: string) {
@@ -127,22 +128,27 @@ export async function enregistrerAchat(sessionId: string) {
   return { ...r, creeLe: s.created };
 }
 
-// L'admin (ADMIN_EMAILS) a accès à toutes les formations, sans achat.
-export async function aAcces(userId: string, slug: string, email?: string | null) {
-  if (APERCU || estAdmin(email)) return true;
-  const { data } = await supabaseAdmin()
-    .from('achats')
-    .select('id')
-    .eq('user_id', userId)
-    .eq('produit', slug)
-    .eq('statut', 'actif')
-    .limit(1);
-  return (data?.length ?? 0) > 0;
+// Formations ouvertes à un compte : ses achats, les bonus qui vont avec,
+// et tout le catalogue pour l'admin (ADMIN_EMAILS).
+export async function mesProduits(userId: string, email?: string | null): Promise<string[]> {
+  if (APERCU) return ['claude-360', 'fondamentaux-ia'];
+  if (estAdmin(email)) return PRODUITS.map((p) => p.slug);
+  const { data } = await supabaseAdmin().from('achats').select('produit, cree_le').eq('user_id', userId).eq('statut', 'actif');
+  const achats = (data ?? []) as { produit: string; cree_le: string }[];
+  const slugs = new Set(achats.map((a) => a.produit));
+  for (const a of achats) {
+    const p = trouverProduit(a.produit);
+    for (const b of p?.bonus ?? []) {
+      if (b.pendantLancement) {
+        const fin = (await infosVente(p!)).finLancement;
+        if (fin && new Date(a.cree_le) >= new Date(fin)) continue;
+      }
+      slugs.add(b.produit);
+    }
+  }
+  return PRODUITS.map((p) => p.slug).filter((s) => slugs.has(s));
 }
 
-export async function mesProduits(userId: string, email?: string | null) {
-  if (APERCU) return ['claude-360'];
-  if (estAdmin(email)) return PRODUITS.map((p) => p.slug);
-  const { data } = await supabaseAdmin().from('achats').select('produit').eq('user_id', userId).eq('statut', 'actif');
-  return [...new Set((data ?? []).map((a) => a.produit as string))];
+export async function aAcces(userId: string, slug: string, email?: string | null) {
+  return (await mesProduits(userId, email)).includes(slug);
 }
