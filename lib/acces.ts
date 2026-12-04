@@ -7,6 +7,7 @@ import { siteUrl } from '@/lib/env';
 import { APERCU } from '@/lib/apercu';
 import { produit as trouverProduit } from '@/lib/catalogue';
 import { lienAcces } from '@/lib/lien-acces';
+import { offresParId } from '@/lib/offres';
 
 export async function creerCompte(email: string) {
   const admin = supabaseAdmin();
@@ -38,7 +39,7 @@ export async function accorderAcces(a: {
   pays?: string | null;
   session: string;
   paiement?: string | null;
-  lignes: { produit: string; montant: number }[];
+  lignes: { produit: string; nom?: string; montant: number }[];
   devise?: string | null;
   coupon?: string | null;
   remise?: number;
@@ -47,7 +48,7 @@ export async function accorderAcces(a: {
   const email = a.email.trim().toLowerCase();
   const userId = await creerCompte(email);
   const admin = supabaseAdmin();
-  const lignes = a.lignes.filter((l) => trouverProduit(l.produit));
+  const lignes = a.lignes.filter((l) => trouverProduit(l.produit) || l.produit.startsWith('offre-'));
   const { data: insere, error } = await admin
     .from('achats')
     .upsert(
@@ -79,9 +80,12 @@ export async function accorderAcces(a: {
 
   if (nouveau) {
     if (a.coupon) await admin.rpc('utiliser_coupon', { c: a.coupon }).then(({ error: e }) => e && console.error('Coupon', e));
-    const noms = lignes.map((l) => trouverProduit(l.produit)!.nom).join(' + ');
+    const noms = lignes.map((l) => trouverProduit(l.produit)?.nom ?? l.nom ?? 'Offre').join(' + ');
     const prenom = (a.nom || '').split(' ')[0];
-    const m = mailBienvenue({ prenom, produit: noms, lien: lienAcces(email, `/espace/${lignes[0].produit}`) });
+    // Offres livrées par lien (pas de formation à débloquer).
+    const ids = lignes.filter((l) => l.produit.startsWith('offre-')).map((l) => l.produit.slice(6));
+    const bonus = (await offresParId(ids)).filter((o) => o.lien).map((o) => ({ nom: o.nom, lien: o.lien! }));
+    const m = mailBienvenue({ prenom, produit: noms, lien: lienAcces(email, `/espace/${lignes[0].produit}`), bonus });
     await envoyerMail({
       a: email,
       nom: a.nom || undefined,
@@ -101,11 +105,12 @@ export async function enregistrerAchat(sessionId: string) {
   const principal = s.metadata?.produit;
   if (!email || !principal || !trouverProduit(principal)) throw new Error(`Session incomplète : ${sessionId}`);
 
-  const lignes: { produit: string; montant: number }[] = [];
+  const lignes: { produit: string; nom?: string; montant: number }[] = [];
   for (const li of s.line_items?.data ?? []) {
     const prod = li.price?.product;
-    const slug = prod && typeof prod === 'object' && !('deleted' in prod && prod.deleted) ? (prod as { metadata?: Record<string, string> }).metadata?.produit : undefined;
-    if (slug) lignes.push({ produit: slug, montant: li.amount_total });
+    const objet = prod && typeof prod === 'object' && !('deleted' in prod && prod.deleted) ? (prod as { name?: string; metadata?: Record<string, string> }) : undefined;
+    const slug = objet?.metadata?.produit;
+    if (slug) lignes.push({ produit: slug, nom: objet?.name, montant: li.amount_total });
   }
   if (lignes.length === 0) lignes.push({ produit: principal, montant: s.amount_total ?? 0 });
   lignes.sort((a, b) => (a.produit === principal ? -1 : b.produit === principal ? 1 : 0));

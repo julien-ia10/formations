@@ -9,6 +9,7 @@ import { siteUrl } from '@/lib/env';
 import { accorderAcces } from '@/lib/acces';
 import { lienAcces } from '@/lib/lien-acces';
 import { APERCU } from '@/lib/apercu';
+import { offresDe, slugOffre } from '@/lib/offres';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -33,7 +34,6 @@ export async function commander(slug: string, form: FormData): Promise<Resultat>
   if (!p) return { erreur: 'Produit introuvable.' };
   const email = String(form.get('email') || '').trim().toLowerCase();
   if (!EMAIL.test(email)) return { erreur: 'Vérifie ton adresse e-mail.' };
-  if (form.get('cgv') !== 'on') return { erreur: 'Coche la case pour accepter les conditions.' };
 
   const infos = await infosVente(p);
   if (!infos.enVente) return { erreur: 'Ce produit n’est pas en vente pour le moment.' };
@@ -59,10 +59,11 @@ export async function commander(slug: string, form: FormData): Promise<Resultat>
   }
 
   const choisies = new Set(form.getAll('offres').map(String));
-  const offres = (p.offresEnPlus ?? []).filter((o) => choisies.has(o.produit) && trouverProduit(o.produit));
-  const lignes = [
-    { produit: p, montant: prix - remise },
-    ...offres.map((o) => ({ produit: trouverProduit(o.produit)!, montant: o.prix })),
+  const offres = (await offresDe(p.slug)).filter((o) => choisies.has(o.id));
+  type Ligne = { slug: string; nom: string; description: string; image?: string; montant: number };
+  const lignes: Ligne[] = [
+    { slug: p.slug, nom: p.nom + (code ? ` (code ${code})` : ''), description: p.accroche, image: p.image, montant: prix - remise },
+    ...offres.map((o) => ({ slug: slugOffre(o), nom: o.nom, description: o.texte, image: o.image ?? undefined, montant: o.prix })),
   ];
   const total = lignes.reduce((t, l) => t + l.montant, 0);
 
@@ -75,7 +76,7 @@ export async function commander(slug: string, form: FormData): Promise<Resultat>
     await accorderAcces({
       email,
       session: `gratuit_${crypto.randomUUID()}`,
-      lignes: lignes.map((l) => ({ produit: l.produit.slug, montant: 0 })),
+      lignes: lignes.map((l) => ({ produit: l.slug, nom: l.nom, montant: 0 })),
       coupon: code,
       remise,
     });
@@ -95,10 +96,10 @@ export async function commander(slug: string, form: FormData): Promise<Resultat>
           unit_amount: l.montant,
           tax_behavior: 'inclusive',
           product_data: {
-            name: l.produit.nom + (l.produit === p && code ? ` (code ${code})` : ''),
-            description: l.produit.accroche,
-            images: l.produit.image ? [`${site}${l.produit.image}`] : undefined,
-            metadata: { produit: l.produit.slug },
+            name: l.nom,
+            ...(l.description ? { description: l.description.slice(0, 500) } : {}),
+            images: l.image ? [l.image.startsWith('http') ? l.image : `${site}${l.image}`] : undefined,
+            metadata: { produit: l.slug },
           },
         },
       })),
@@ -108,13 +109,13 @@ export async function commander(slug: string, form: FormData): Promise<Resultat>
       invoice_creation: {
         enabled: true,
         invoice_data: {
-          description: `Formation en ligne : ${lignes.map((l) => l.produit.nom).join(' + ')}`,
+          description: `Formation en ligne : ${lignes.map((l) => l.nom).join(' + ')}`,
           footer: 'Merci pour ta confiance. Une question ? bonjour@julienmassey.com',
           metadata: { produit: p.slug },
         },
       },
-      metadata: { produit: p.slug, produits: lignes.map((l) => l.produit.slug).join(','), coupon: code ?? '', remise: String(remise) },
-      payment_intent_data: { metadata: { produit: p.slug }, description: lignes.map((l) => l.produit.nom).join(' + ') },
+      metadata: { produit: p.slug, produits: lignes.map((l) => l.slug).join(',').slice(0, 480), coupon: code ?? '', remise: String(remise) },
+      payment_intent_data: { metadata: { produit: p.slug }, description: lignes.map((l) => l.nom).join(' + ') },
       success_url: `${site}/merci?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${site}/commander/${p.slug}`,
     });

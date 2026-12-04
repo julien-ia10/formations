@@ -89,3 +89,22 @@ alter table public.contacts enable row level security;
 alter table public.coupons enable row level security;
 alter table public.produits_reglages enable row level security;
 -- Aucune politique : seul le serveur (clé secrète) lit et écrit ces tables.
+
+-- ===== v3 : upsells (offres complémentaires cochables sur la page de commande) =====
+create table if not exists public.offres (
+  id uuid primary key default gen_random_uuid(),
+  produit text not null,        -- page de commande où l'offre apparaît (ex. claude-360)
+  nom text not null,
+  texte text not null default '',
+  prix integer not null check (prix >= 50),   -- en centimes
+  prix_barre integer,           -- prix normal affiché barré (optionnel)
+  badge text,                   -- ex. « -50 % »
+  image text,                   -- adresse d'une image (optionnel)
+  donne_acces text,             -- formation débloquée (slug) ; vide = livraison par lien
+  lien text,                    -- lien de livraison envoyé dans le mail de bienvenue (optionnel)
+  actif boolean not null default true,
+  ordre integer not null default 0,
+  cree_le timestamptz not null default now()
+);
+alter table public.offres enable row level security;
+-- Aucune politique : seul le serveur lit et écrit.

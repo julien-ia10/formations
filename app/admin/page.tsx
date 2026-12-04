@@ -46,7 +46,7 @@ export default async function VueEnsemble() {
                 <li key={v.id}>
                   <span>
                     <strong>{v.nom || v.email.split('@')[0]}</strong>
-                    <small>{produit(v.produit)?.nom ?? v.produit} · {dateHeure(v.cree_le)}</small>
+                    <small>{produit(v.produit)?.nom ?? (v.produit.startsWith('offre-') ? 'Upsell' : v.produit)} · {dateHeure(v.cree_le)}</small>
                   </span>
                   <span className={v.statut === 'rembourse' ? 'barre-texte' : ''}>{euros(v.montant, true)}</span>
                 </li>

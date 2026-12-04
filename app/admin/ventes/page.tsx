@@ -51,7 +51,7 @@ export default async function Ventes({ searchParams }: { searchParams: Promise<R
                   <tr key={x.id}>
                     <td className="nowrap">{dateHeure(x.cree_le)}</td>
                     <td><strong>{x.nom || '—'}</strong><small>{x.email}</small></td>
-                    <td>{produit(x.produit)?.nom ?? x.produit}</td>
+                    <td>{produit(x.produit)?.nom ?? (x.produit.startsWith('offre-') ? 'Upsell' : x.produit)}</td>
                     <td>{x.coupon ? <span className="pastille">{x.coupon}</span> : <span className="muted">—</span>}</td>
                     <td className="d nowrap">{euros(x.montant, true)}</td>
                     <td><span className={`pastille ${x.statut === 'actif' ? 'client' : 'alerte'}`}>{x.statut === 'actif' ? 'Payé' : 'Remboursé'}</span></td>

@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { produit as trouverProduit } from '@/lib/catalogue';
 import { infosVente, prixDuJour } from '@/lib/reglages';
-import { APERCU } from '@/lib/apercu';
+import { offresDe } from '@/lib/offres';
 import { Formulaire, type OffreAffichee } from './formulaire';
 
 export const dynamic = 'force-dynamic';
@@ -27,16 +27,15 @@ export default async function Commander({
   const prix = prixDuJour(infos);
   const barre = infos.prixBarre && infos.prixBarre > prix ? infos.prixBarre : undefined;
 
-  let offres: OffreAffichee[] = (p.offresEnPlus ?? []).flatMap((o) => {
-    const q = trouverProduit(o.produit);
-    return q ? [{ produit: o.produit, nom: q.nom, texte: o.texte, prix: o.prix, prixNormal: q.prix, badge: o.badge, image: q.image }] : [];
-  });
-  // Aperçu seulement : une offre d'exemple pour voir le rendu des cases à cocher.
-  if (APERCU && offres.length === 0) {
-    offres = [
-      { produit: 'exemple', nom: 'Exemple d’offre en plus', texte: 'Ici, ta future formation à prix réduit, en un clic, sans repasser par le paiement.', prix: 4700, prixNormal: 9700, badge: '-50 %', image: '/claude-360/claude-logo.png' },
-    ];
-  }
+  const offres: OffreAffichee[] = (await offresDe(p.slug)).map((o) => ({
+    id: o.id,
+    nom: o.nom,
+    texte: o.texte,
+    prix: o.prix,
+    prixNormal: o.prix_barre ?? undefined,
+    badge: o.badge ?? undefined,
+    image: o.image ?? undefined,
+  }));
 
   return (
     <div className="commande-fond">

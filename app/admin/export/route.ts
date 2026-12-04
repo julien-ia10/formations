@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
     const ventes = depuis(await lireVentes(), p);
     contenu = csv([
       ['date', 'email', 'nom', 'pays', 'produit', 'montant_eur', 'remise_eur', 'code', 'statut', 'paiement_stripe'],
-      ...ventes.map((v) => [v.cree_le, v.email, v.nom, v.pays, produit(v.produit)?.nom ?? v.produit, (v.montant / 100).toFixed(2).replace('.', ','), (v.remise / 100).toFixed(2).replace('.', ','), v.coupon, v.statut, v.stripe_paiement]),
+      ...ventes.map((v) => [v.cree_le, v.email, v.nom, v.pays, produit(v.produit)?.nom ?? (v.produit.startsWith('offre-') ? 'Upsell' : v.produit), (v.montant / 100).toFixed(2).replace('.', ','), (v.remise / 100).toFixed(2).replace('.', ','), v.coupon, v.statut, v.stripe_paiement]),
     ]);
     nom = `ventes-${jour}.csv`;
   }

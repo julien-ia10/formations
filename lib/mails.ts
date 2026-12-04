@@ -40,7 +40,8 @@ Julien`;
   return { sujet, html, texte };
 }
 
-export function mailBienvenue(opts: { prenom?: string; produit: string; lien: string }) {
+export function mailBienvenue(opts: { prenom?: string; produit: string; lien: string; bonus?: { nom: string; lien: string }[] }) {
+  const bonus = opts.bonus ?? [];
   const salut = opts.prenom ? `Salut ${echapper(opts.prenom)},` : 'Salut,';
   const sujet = `Ton accès à ${opts.produit}`;
   const html = gabarit(
@@ -48,6 +49,7 @@ export function mailBienvenue(opts: { prenom?: string; produit: string; lien: st
     { texte: 'Ouvrir ma formation', lien: opts.lien },
     [
       'Ce lien te connecte directement pendant 14 jours. Ensuite, connecte-toi sur julienmassey.com/connexion avec cette adresse e-mail.',
+      ...bonus.map((b) => `${echapper(b.nom)} : <a href="${echapper(b.lien)}" style="color:${BLEU}">${echapper(b.lien)}</a>`),
       'Ta facture arrive dans un mail séparé. Une question ? Réponds simplement à ce mail.',
     ],
   );
@@ -59,7 +61,7 @@ Ouvre ta formation ici :
 ${opts.lien}
 
 Ce lien te connecte directement pendant 14 jours. Ensuite, connecte-toi sur julienmassey.com/connexion avec cette adresse e-mail.
-
+${bonus.map((b) => `\n${b.nom} : ${b.lien}\n`).join('')}
 Ta facture arrive dans un mail séparé. Une question ? Réponds simplement à ce mail.
 
 Julien`;

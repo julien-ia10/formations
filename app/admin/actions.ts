@@ -79,3 +79,57 @@ export async function enregistrerProduit(form: FormData) {
   revalidatePath('/admin/produits');
   redirect('/admin/produits?ok=1');
 }
+
+// ---------- Upsells ----------
+function texteOuNull(v: FormDataEntryValue | null, max = 300) {
+  const t = String(v ?? '').trim().slice(0, max);
+  return t || null;
+}
+function adresseOuNull(v: FormDataEntryValue | null) {
+  const t = String(v ?? '').trim();
+  return /^https:\/\/\S+$/.test(t) ? t.slice(0, 1000) : null;
+}
+
+export async function creerOffre(form: FormData) {
+  await exigerAdmin();
+  const erreur = (m: string) => redirect(`/admin/upsells?erreur=${encodeURIComponent(m)}`);
+  const prod = String(form.get('produit') || '');
+  const acces = String(form.get('donneAcces') || '');
+  const ligne = {
+    produit: prod,
+    nom: texteOuNull(form.get('nom'), 120),
+    texte: texteOuNull(form.get('texte'), 400) ?? '',
+    prix: centimes(form.get('prix')),
+    prix_barre: centimes(form.get('prixBarre')),
+    badge: texteOuNull(form.get('badge'), 20),
+    image: adresseOuNull(form.get('image')),
+    donne_acces: acces || null,
+    lien: adresseOuNull(form.get('lien')),
+  };
+  if (!produit(prod)) erreur('Choisis la page de commande.');
+  if (!ligne.nom) erreur('Donne un nom à ton upsell.');
+  if (!ligne.prix || ligne.prix < 50) erreur('Le prix doit être d’au moins 0,50 €.');
+  if (acces && (!produit(acces) || acces === prod)) erreur('La formation débloquée n’est pas valable.');
+  if (!acces && !ligne.lien) erreur('Indique ce que reçoit l’acheteur : une formation ou un lien de livraison.');
+  if (String(form.get('lien') || '').trim() && !ligne.lien) erreur('Le lien de livraison doit commencer par https://');
+  if (!APERCU) {
+    const { error } = await supabaseAdmin().from('offres').insert(ligne);
+    if (error) erreur(error.code === '42P01' || error.code === 'PGRST205' ? 'La table des upsells n’existe pas encore : colle le fichier upsells.sql dans Supabase.' : 'Enregistrement impossible.');
+  }
+  revalidatePath('/admin/upsells');
+  redirect('/admin/upsells?cree=1');
+}
+
+export async function basculerOffre(form: FormData) {
+  await exigerAdmin();
+  const id = String(form.get('id') || '');
+  if (!APERCU) await supabaseAdmin().from('offres').update({ actif: form.get('actif') === '1' }).eq('id', id);
+  revalidatePath('/admin/upsells');
+}
+
+export async function supprimerOffre(form: FormData) {
+  await exigerAdmin();
+  const id = String(form.get('id') || '');
+  if (!APERCU) await supabaseAdmin().from('offres').delete().eq('id', id);
+  revalidatePath('/admin/upsells');
+}
