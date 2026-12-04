@@ -121,6 +121,7 @@ export const PRODUITS: Produit[] = [
     prix: 4700,
     enVente: false,
     pageVente: '',
+    image: '/fondamentaux-ia/logo.png',
     sourceVideos: 'claude-360',
     modules: [
       {

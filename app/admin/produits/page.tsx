@@ -26,7 +26,7 @@ export default async function Produits({ searchParams }: { searchParams: Promise
       {sp.ok && <p className="code-ok" role="status">Enregistré. Le nouveau prix s’applique tout de suite à la page de commande.</p>}
       {PRODUITS.map((p) => {
         const r = reglages.find((x) => x.slug === p.slug);
-        const infos = { prix: r?.prix ?? p.prix, prixBarre: r?.prix_barre ?? p.prixBarre, finLancement: r?.fin_lancement ?? p.finLancement, enVente: r?.en_vente ?? true };
+        const infos = { prix: r?.prix ?? p.prix, prixBarre: r?.prix_barre ?? p.prixBarre, finLancement: r?.fin_lancement ?? p.finLancement, enVente: r?.en_vente ?? p.enVente ?? true };
         const siennes = ventes.filter((v) => v.produit === p.slug);
         const eleves = new Set(siennes.filter((v) => v.statut === 'actif').map((v) => v.email)).size;
         const lecons = toutesLesLecons(p);
@@ -51,7 +51,7 @@ export default async function Produits({ searchParams }: { searchParams: Promise
               <Tuile titre="Leçons" valeur={String(lecons.length)} detail={`${avecVideo} avec vidéo`} />
             </div>
             <div className="liens-produit">
-              <Link href={p.pageVente} target="_blank">Page de vente ↗</Link>
+              {p.pageVente && <Link href={p.pageVente} target="_blank">Page de vente ↗</Link>}
               <Link href={`/commander/${p.slug}`} target="_blank">Page de commande ↗</Link>
               <Link href={`/espace/${p.slug}`} target="_blank">Espace membre ↗</Link>
             </div>
