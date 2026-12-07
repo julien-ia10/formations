@@ -458,3 +458,13 @@ button.lien.danger { color: #C2410C; }
   .ajout-ligne { flex-direction: column; }
 }
 .texte-riche li p { margin: 0; }
+
+/* Blocs de code à copier (prompts, commandes) */
+.texte-riche pre, .zone-edition pre { background: #14141C; color: #E8E8F1; border-radius: 12px; padding: 16px 18px; margin: 0 0 14px; font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+.texte-riche pre code, .zone-edition pre code { background: none; padding: 0; font: inherit; color: inherit; }
+.bloc-code { position: relative; margin: 0 0 14px; }
+.bloc-code pre { margin: 0; max-height: 440px; overflow: auto; padding-top: 44px; }
+.copier-code { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; top: 8px; right: 8px; padding: 6px 12px; border-radius: 8px; background: var(--orange); color: #fff; font: 600 13px var(--sans); }
+.copier-code:hover { filter: brightness(1.1); }
+.copier-code.ok { background: var(--vert); }
+.texte-riche li > p { margin: 0; }

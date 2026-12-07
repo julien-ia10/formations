@@ -47,6 +47,7 @@ export function Editeur({ nom, initial }: { nom: string; initial: string }) {
             <span className="sep" />
             {b('• Liste', 'Liste à puces', editor.isActive('bulletList'), () => editor.chain().focus().toggleBulletList().run())}
             {b('1. Liste', 'Liste numérotée', editor.isActive('orderedList'), () => editor.chain().focus().toggleOrderedList().run())}
+            {b('</> Code', 'Bloc à copier (prompt, commande)', editor.isActive('codeBlock'), () => editor.chain().focus().toggleCodeBlock().run())}
             {b('❝', 'Citation', editor.isActive('blockquote'), () => editor.chain().focus().toggleBlockquote().run())}
             {b('🔗 Lien', 'Lien', editor.isActive('link'), lien)}
             {b('—', 'Séparateur', false, () => editor.chain().focus().setHorizontalRule().run())}

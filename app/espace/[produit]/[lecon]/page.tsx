@@ -12,6 +12,7 @@ import { lienVideo } from '@/lib/video';
 import { APERCU } from '@/lib/apercu';
 import { basculerFait } from './actions';
 import { Lecteur } from './lecteur';
+import { TexteRiche } from './texte-riche';
 import { fr } from '@/lib/typo';
 
 export const dynamic = 'force-dynamic';
@@ -90,7 +91,7 @@ export default async function Lecon({ params }: { params: Promise<{ produit: str
               </div>
             )}
             {l.contenu ? (
-              <div className="notes texte-riche" dangerouslySetInnerHTML={{ __html: nettoyerHtml(l.contenu) }} />
+              <TexteRiche html={nettoyerHtml(l.contenu)} />
             ) : (
               l.texte && (
                 <div className="notes">

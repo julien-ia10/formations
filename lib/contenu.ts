@@ -7,7 +7,13 @@ import type { Module, Produit } from '@/lib/catalogue';
 // Contenu d'une formation (modules, leçons, textes) : ce que Julien a édité dans l'admin,
 // sinon la version de départ du catalogue.
 export async function modulesDe(p: Produit): Promise<Module[]> {
-  if (APERCU) return apercu.get(p.slug) ?? p.modules;
+  if (APERCU) {
+    if (!apercu.size && process.env.APERCU_CONTENU) {
+      const fs = await import('node:fs');
+      for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(process.env.APERCU_CONTENU, 'utf8')))) apercu.set(k, v as Module[]);
+    }
+    return apercu.get(p.slug) ?? p.modules;
+  }
   const { data, error } = await supabaseAdmin().from('formations_contenu').select('modules').eq('produit', p.slug).maybeSingle();
   if (error) console.error('Contenu', error);
   return (data?.modules as Module[] | undefined) ?? p.modules;
