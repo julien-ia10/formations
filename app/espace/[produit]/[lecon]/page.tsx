@@ -4,7 +4,7 @@ import { Entete } from '@/app/entete';
 import { utilisateurConnecte } from '@/lib/supabase/server';
 import { aAcces } from '@/lib/acces';
 import { estAdmin } from '@/lib/admin';
-import { produit, toutesLesLecons, videoDe } from '@/lib/catalogue';
+import { numeroModule, produit, toutesLesLecons, videoDe } from '@/lib/catalogue';
 import { formation, nettoyerHtml } from '@/lib/contenu';
 import { leconsFaites } from '@/lib/progression';
 import { noterVue } from '@/lib/vues';
@@ -63,7 +63,7 @@ export default async function Lecon({ params }: { params: Promise<{ produit: str
                 <div className="vide">La vidéo de cette leçon arrive très bientôt.</div>
               )}
             </div>
-            <h1 className="titre-lecon">{fr(l.titre)}</h1>
+            <h1 className="titre-lecon">{admin && !video && <span className="a-tourner" title="Vidéo à tourner (visible par toi seul)">❌</span>}{fr(l.titre)}</h1>
             <div className="actions">
               <form action={basculerFait}>
                 <input type="hidden" name="produit" value={slug} />
@@ -107,11 +107,11 @@ export default async function Lecon({ params }: { params: Promise<{ produit: str
             </div>
             {p.modules.map((m, mi) => (
               <div key={mi}>
-                <h3><small>{String(mi + 1).padStart(2, '0')}</small>{fr(m.titre)}</h3>
+                <h3><small>{numeroModule(p.modules, mi)}</small>{fr(m.titre)}</h3>
                 {m.lecons.map((x) => (
                   <Link key={x.slug} href={`/espace/${slug}/${x.slug}`} className={x.slug === l.slug ? 'actif' : ''}>
                     <span className={`coche${faites.has(x.slug) ? ' fait' : ''}`}>{faites.has(x.slug) ? '✓' : ''}</span>
-                    <span>{fr(x.titre)}</span>
+                    <span>{admin && !videoDe(slug, x) && <span className="a-tourner" title="Vidéo à tourner (visible par toi seul)">❌</span>}{fr(x.titre)}</span>
                   </Link>
                 ))}
               </div>

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { produit, videoDe } from '@/lib/catalogue';
+import { numeroModule, produit, videoDe } from '@/lib/catalogue';
 import { formation } from '@/lib/contenu';
 import { EnTete } from '../../tuile';
 import { Confirmer } from '../confirmer';
@@ -29,7 +29,7 @@ export default async function EditeurFormation({ params, searchParams }: { param
       {p.modules.map((m, mi) => (
         <section key={mi} className="admin-bloc module-edit">
           <div className="module-tete">
-            <span className="numero">{String(mi + 1).padStart(2, '0')}</span>
+            <span className="numero">{numeroModule(p.modules, mi)}</span>
             <form action={renommerModule} className="module-nom">
               {cache('produit', slug)}{cache('module', mi)}
               <input name="titre" defaultValue={m.titre} aria-label="Nom du module" className="champ-titre" required />

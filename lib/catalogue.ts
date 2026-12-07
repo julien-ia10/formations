@@ -46,6 +46,11 @@ export const PRODUITS: Produit[] = [
     bonus: [{ produit: 'fondamentaux-ia', pendantLancement: true }],
     modules: [
       {
+        titre: 'Bienvenue',
+        resultat: 'Tu sais comment suivre la formation.',
+        lecons: [{ slug: 'bienvenue', titre: 'Bienvenue' }],
+      },
+      {
         titre: 'Démarrer',
         resultat: 'Claude installé et bien réglé.',
         lecons: [
@@ -53,7 +58,7 @@ export const PRODUITS: Produit[] = [
           { slug: 'choisir-abonnement', titre: "Choisir l'abonnement le plus rentable", duree: '6 min' },
           { slug: 'chat-ou-code', titre: 'Claude Chat ou Claude Code ?', duree: '5 min' },
           { slug: 'parametrages', titre: 'Les meilleurs paramétrages', duree: '11 min' },
-          { slug: 'choisir-modele', titre: 'Choisir le bon modèle' },
+          { slug: 'choisir-modele', titre: 'Choisir le bon modèle', duree: '10 min' },
         ],
       },
       {
@@ -69,33 +74,36 @@ export const PRODUITS: Produit[] = [
         titre: 'Tes outils prêts à l’emploi',
         resultat: 'Tu installes, tu utilises.',
         lecons: [
+          { slug: 'outils-introduction', titre: 'Introduction' },
           { slug: 'skills-masterclass', titre: 'Skills : la masterclass', duree: '21 min' },
           { slug: 'skills', titre: '+500 skills à réutiliser', duree: '7 min' },
-          { slug: 'connecteurs', titre: '+300 connecteurs', duree: '2 min' },
           { slug: 'prompts-du-quotidien', titre: '20 prompts du quotidien' },
+          { slug: 'claude-design', titre: 'Claude Design', duree: '15 min' },
         ],
       },
       {
         titre: 'Automatiser',
         resultat: 'Claude travaille sans toi.',
         lecons: [
+          { slug: 'identifier-taches', titre: 'Identifier les tâches à automatiser' },
           { slug: 'connecteurs-mcp', titre: 'Connecteurs et MCP', duree: '13 min' },
+          { slug: 'connecteurs', titre: '+300 connecteurs', duree: '2 min' },
           { slug: 'taches-planifiees', titre: 'Tâches planifiées', duree: '7 min' },
           { slug: 'newsletter-ia-automatique', titre: 'Ta newsletter IA automatique' },
+          { slug: 'routines', titre: 'Les routines', duree: '11 min' },
           { slug: 'automatiser-navigateur', titre: 'Automatiser ton navigateur', duree: '12 min' },
           { slug: 'cowork', titre: 'Masterclass Cowork', duree: '17 min' },
         ],
       },
       {
-        titre: 'Aller plus loin',
-        resultat: 'Les usages avancés.',
+        titre: 'Coder avec Claude',
+        resultat: 'Tes propres outils, sans être développeur.',
         lecons: [
+          { slug: 'coder-introduction', titre: 'Introduction' },
           { slug: 'claude-code-18-minutes', titre: 'Claude Code en 18 minutes', duree: '18 min' },
-          { slug: '8-commandes', titre: '8 commandes indispensables', duree: '4 min' },
           { slug: 'claude-code-terminal', titre: 'Claude Code dans le terminal', duree: '7 min' },
-          { slug: 'routines', titre: 'Les routines', duree: '11 min' },
+          { slug: '8-commandes', titre: '8 commandes indispensables', duree: '4 min' },
           { slug: 'equipes-agents', titre: "Les équipes d'agents", duree: '10 min' },
-          { slug: 'claude-design', titre: 'Claude Design', duree: '15 min' },
         ],
       },
       {
@@ -158,6 +166,12 @@ export function prixActuel(p: Produit, maintenant = new Date()) {
 
 // Les identifiants vidéo ne sont pas dans le dépôt (public) : ils sont dans la variable
 // d'environnement VIDEOS_CLAUDE_360 = {"slug-lecon": "idVimeo:hash", ...}.
+// Numéro affiché d'un module : un premier module « Bienvenue » est le 00, les suivants partent de 01.
+export function numeroModule(modules: Module[], i: number) {
+  const debut = /^bienvenue/i.test(modules[0]?.titre ?? '') ? 0 : 1;
+  return String(i + debut).padStart(2, '0');
+}
+
 export function videoDe(produitSlug: string, l: Lecon) {
   if (l.video) return l.video;
   try {

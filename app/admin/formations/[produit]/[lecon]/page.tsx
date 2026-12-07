@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { produit, videoDe } from '@/lib/catalogue';
+import { numeroModule, produit, videoDe } from '@/lib/catalogue';
 import { formation, nettoyerHtml } from '@/lib/contenu';
 import { lienVideo } from '@/lib/video';
 import { EnTete } from '../../../tuile';
@@ -50,7 +50,7 @@ export default async function EditeurLecon({ params, searchParams }: { params: P
         </div>
         <label>Module
           <select name="module" defaultValue={mi}>
-            {p.modules.map((m, i) => <option key={i} value={i}>{String(i + 1).padStart(2, '0')} · {m.titre}</option>)}
+            {p.modules.map((m, i) => <option key={i} value={i}>{numeroModule(p.modules, i)} · {m.titre}</option>)}
           </select>
         </label>
         <label>Vidéo Vimeo

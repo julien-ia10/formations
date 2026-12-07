@@ -4,7 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Entete } from '@/app/entete';
 import { utilisateurConnecte } from '@/lib/supabase/server';
 import { aAcces } from '@/lib/acces';
-import { produit, toutesLesLecons } from '@/lib/catalogue';
+import { numeroModule, produit, toutesLesLecons, videoDe } from '@/lib/catalogue';
 import { formation } from '@/lib/contenu';
 import { estAdmin } from '@/lib/admin';
 import { leconsFaites } from '@/lib/progression';
@@ -58,13 +58,13 @@ export default async function Formation({
 
         {p.modules.map((m, i) => (
           <section key={i} className="module">
-            <h2><small>{String(i + 1).padStart(2, '0')}</small>{fr(m.titre)}</h2>
+            <h2><small>{numeroModule(p.modules, i)}</small>{fr(m.titre)}</h2>
             {m.resultat && <p className="muted" style={{ marginTop: 0 }}>Résultat : {m.resultat}</p>}
             <div className="carte liste" style={{ padding: 0 }}>
               {m.lecons.map((l) => (
                 <Link key={l.slug} href={`/espace/${slug}/${l.slug}`}>
                   <span className={`coche${faites.has(l.slug) ? ' fait' : ''}`}>{faites.has(l.slug) ? '✓' : ''}</span>
-                  <span style={{ flex: 1 }}>{fr(l.titre)}</span>
+                  <span style={{ flex: 1 }}>{admin && !videoDe(slug, l) && <span className="a-tourner" title="Vidéo à tourner (visible par toi seul)">❌</span>}{fr(l.titre)}</span>
                   {l.duree && <span className="muted" style={{ fontSize: 14 }}>{l.duree}</span>}
                 </Link>
               ))}

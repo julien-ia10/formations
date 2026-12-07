@@ -468,3 +468,6 @@ button.lien.danger { color: #C2410C; }
 .copier-code:hover { filter: brightness(1.1); }
 .copier-code.ok { background: var(--vert); }
 .texte-riche li > p { margin: 0; }
+
+/* Croix rouge devant les leçons sans vidéo (visible par l'admin seulement) */
+.a-tourner { font-size: 0.75em; margin-right: 6px; vertical-align: 1px; }
