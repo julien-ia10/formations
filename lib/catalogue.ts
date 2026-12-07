@@ -68,7 +68,7 @@ export const PRODUITS: Produit[] = [
           { slug: 'projet-mon-assistant', titre: 'Le projet « Mon assistant »' },
           { slug: 'prompt-anti-complaisance', titre: 'Le prompt anti-complaisance' },
           { slug: 'generateur-de-prompts', titre: 'Le générateur de prompts' },
-          { slug: 'prompts-du-quotidien', titre: '20 prompts du quotidien' },
+          { slug: 'audit-ia-semaine', titre: "L'audit IA de ta semaine" },
         ],
       },
       {
