@@ -57,6 +57,10 @@ export default async function EditeurLecon({ params, searchParams }: { params: P
           <input name="video" defaultValue={lienVimeo} placeholder="Colle le lien Vimeo de la vidéo" />
           <small className="muted">Le lien de la page Vimeo de la vidéo, par exemple vimeo.com/123456789/abc123. Laisse vide si pas encore de vidéo.</small>
         </label>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <input type="checkbox" name="sansVideo" defaultChecked={!!l.sansVideo} style={{ width: 'auto' }} />
+          Leçon terminée sans vidéo (retire la croix rouge « à tourner »)
+        </label>
         {video && (
           <div className="apercu-video">
             <iframe src={lienVideo(video)} title="Aperçu de la vidéo" allow="fullscreen; picture-in-picture" />

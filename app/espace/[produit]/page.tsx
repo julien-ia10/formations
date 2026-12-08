@@ -4,7 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Entete } from '@/app/entete';
 import { utilisateurConnecte } from '@/lib/supabase/server';
 import { aAcces } from '@/lib/acces';
-import { numeroModule, produit, toutesLesLecons, videoDe } from '@/lib/catalogue';
+import { aTourner, numeroModule, produit, toutesLesLecons } from '@/lib/catalogue';
 import { formation } from '@/lib/contenu';
 import { estAdmin } from '@/lib/admin';
 import { leconsFaites } from '@/lib/progression';
@@ -64,7 +64,7 @@ export default async function Formation({
               {m.lecons.map((l) => (
                 <Link key={l.slug} href={`/espace/${slug}/${l.slug}`}>
                   <span className={`coche${faites.has(l.slug) ? ' fait' : ''}`}>{faites.has(l.slug) ? '✓' : ''}</span>
-                  <span style={{ flex: 1 }}>{admin && !videoDe(slug, l) && <span className="a-tourner" title="Vidéo à tourner (visible par toi seul)">❌</span>}{fr(l.titre)}</span>
+                  <span style={{ flex: 1 }}>{admin && aTourner(slug, l) && <span className="a-tourner" title="Vidéo à tourner (visible par toi seul)">❌</span>}{fr(l.titre)}</span>
                   {l.duree && <span className="muted" style={{ fontSize: 14 }}>{l.duree}</span>}
                 </Link>
               ))}

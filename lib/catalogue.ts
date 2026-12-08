@@ -8,6 +8,7 @@ export type Lecon = {
   texte?: string; // notes sous la vidéo (texte simple, paragraphes séparés par une ligne vide)
   contenu?: string; // bloc texte riche sous la vidéo (HTML nettoyé, écrit dans l'éditeur admin)
   fichiers?: { nom: string; url: string }[];
+  sansVideo?: boolean; // leçon terminée sans vidéo : pas de croix « à tourner » dans l'espace membre
 };
 
 export type Module = { titre: string; resultat?: string; lecons: Lecon[] };
@@ -216,6 +217,11 @@ export function prixActuel(p: Produit, maintenant = new Date()) {
 export function numeroModule(modules: Module[], i: number) {
   const debut = /^bienvenue/i.test(modules[0]?.titre ?? '') ? 0 : 1;
   return String(i + debut).padStart(2, '0');
+}
+
+// Leçon encore à tourner (croix rouge visible par l'admin) : ni vidéo, ni marquée « sans vidéo ».
+export function aTourner(produitSlug: string, l: Lecon) {
+  return !l.sansVideo && !videoDe(produitSlug, l);
 }
 
 export function videoDe(produitSlug: string, l: Lecon) {
