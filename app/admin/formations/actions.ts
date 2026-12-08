@@ -128,7 +128,7 @@ export async function enregistrerLecon(form: FormData) {
     const saisie = txt(form, 'video', 300);
     if (saisie && !videoDepuisSaisie(saisie)) return 'Lien Vimeo non reconnu. Colle le lien de la vidéo (vimeo.com/…).';
     l.video = videoDepuisSaisie(saisie);
-    const html = nettoyerHtml(String(form.get('contenu') ?? '').slice(0, 100_000));
+    const html = nettoyerHtml(String(form.get('contenu') ?? '').slice(0, 400_000));
     l.contenu = html && html !== '<p></p>' ? html : undefined;
     if (l.contenu) delete l.texte;
     const cible = Number(form.get('module'));

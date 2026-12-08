@@ -471,3 +471,31 @@ button.lien.danger { color: #C2410C; }
 
 /* Croix rouge devant les leçons sans vidéo (visible par l'admin seulement) */
 .a-tourner { font-size: 0.75em; margin-right: 6px; vertical-align: 1px; }
+
+/* Annuaires (skills, connecteurs) : catégories repliables + recherche */
+.annuaire .annu-barre { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; padding: 10px 0; margin: 8px 0 4px; background: var(--bg); }
+.annuaire .annu-barre input { flex: 1; min-width: 0; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--ligne); background: var(--carte); color: var(--texte); font: 16px var(--sans); }
+.annuaire .annu-barre input:focus { outline: 2px solid var(--orange); outline-offset: 1px; border-color: transparent; }
+.annuaire .annu-tout { all: unset; box-sizing: border-box; cursor: pointer; padding: 0 16px; border-radius: 12px; border: 1px solid var(--ligne); font: 600 14px var(--sans); white-space: nowrap; display: flex; align-items: center; }
+.annuaire .annu-tout:hover { border-color: var(--orange); color: var(--orange); }
+.annuaire .annu-info { font-size: 14px; color: var(--muted); min-height: 0; margin: 0 0 6px; }
+.annuaire .annu-info:empty { display: none; }
+.annu-cat { border: 1px solid var(--ligne); border-radius: 14px; margin: 0 0 10px; background: var(--carte); }
+.annu-cat[hidden] { display: none; }
+.annu-cat > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 14px 18px; font: 600 17px var(--serif); }
+.annu-cat > summary::-webkit-details-marker { display: none; }
+.annu-cat > summary::before { content: '›'; font: 700 20px var(--sans); color: var(--orange); transition: transform .15s; width: 10px; }
+.annu-cat[open] > summary::before { transform: rotate(90deg); }
+.annu-cat .annu-titre { flex: 1; }
+.annu-cat .annu-nb { font: 600 12px var(--sans); color: var(--orange); background: color-mix(in srgb, var(--orange) 12%, transparent); padding: 3px 9px; border-radius: 999px; }
+.annu-cat .annu-corps { padding: 0 18px 10px; }
+.annu-cat ul { list-style: none; padding: 0; margin: 0; }
+.annu-cat li { margin: 0; padding: 10px 0; border-top: 1px solid var(--ligne); }
+.annu-cat li[hidden] { display: none; }
+.annu-cat li p { margin: 0; line-height: 1.5; }
+.annu-cat li a { font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.annu-cat li p { overflow-wrap: anywhere; }
+.annu-cat li a:hover { text-decoration: underline; }
+.annu-cat li em { font-style: normal; font-size: 12px; color: var(--muted); background: var(--fond2); border: 1px solid var(--ligne); padding: 1px 8px; border-radius: 999px; margin-left: 4px; white-space: nowrap; }
+.annu-cat li p + p { font-size: 14px; color: var(--muted); margin-top: 4px; }
+.cours > div { min-width: 0; }
