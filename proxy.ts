@@ -25,4 +25,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ['/espace/:path*', '/connexion', '/admin/:path*', '/admin', '/claude-360'] };
+export const config = { matcher: ['/espace/:path*', '/compte', '/connexion', '/admin/:path*', '/admin', '/claude-360'] };

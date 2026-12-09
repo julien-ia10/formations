@@ -5,6 +5,7 @@ import { creerCompte, jetonConnexion, lienConnexion } from '@/lib/acces';
 import { envoyerMail } from '@/lib/brevo';
 import { mailConnexion } from '@/lib/mails';
 import { estAdmin } from '@/lib/admin';
+import { supabaseServeur } from '@/lib/supabase/server';
 
 export async function demanderLien(form: FormData) {
   const email = String(form.get('email') || '').trim().toLowerCase();
@@ -35,4 +36,19 @@ export async function demanderLien(form: FormData) {
   }
   // Même réponse dans tous les cas : on ne révèle pas qui est client.
   redirect(`/connexion?envoye=${encodeURIComponent(email)}`);
+}
+
+// Connexion par mot de passe (le mot de passe se choisit dans « Mon compte »).
+export async function seConnecterMdp(form: FormData) {
+  const email = String(form.get('email') || '').trim().toLowerCase();
+  const mdp = String(form.get('mdp') || '');
+  let suite = String(form.get('suite') || '/espace');
+  if (!suite.startsWith('/') || suite.startsWith('//')) suite = '/espace';
+  const q = (e: string) => `/connexion?erreur=${e}&email=${encodeURIComponent(email)}${suite !== '/espace' ? `&suite=${encodeURIComponent(suite)}` : ''}`;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !mdp) redirect(q('mdp'));
+  const sb = await supabaseServeur();
+  const { error } = await sb.auth.signInWithPassword({ email, password: mdp });
+  if (error) redirect(q('mdp'));
+  if (estAdmin(email) && suite === '/espace') redirect('/admin');
+  redirect(suite);
 }

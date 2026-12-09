@@ -10,6 +10,7 @@ export function Entete({ connecte }: { connecte: boolean }) {
         {connecte ? (
           <>
             <Link href="/espace" className="large">Mes formations</Link>
+            <Link href="/compte">Mon compte</Link>
             <form action="/deconnexion" method="post" style={{ display: 'inline' }}>
               <button style={{ all: 'unset', cursor: 'pointer' }}>Se déconnecter</button>
             </form>

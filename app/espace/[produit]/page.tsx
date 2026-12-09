@@ -39,7 +39,8 @@ export default async function Formation({
       <main className="page">
         {sp.bienvenue && (
           <div className="ok" style={{ marginBottom: 24 }}>
-            <strong>Bienvenue dans {p.nom} !</strong> Ton accès est actif. Un e-mail de confirmation t’attend aussi dans ta boîte.
+            <strong>Bienvenue dans {p.nom} !</strong> Ton accès est actif. Un e-mail de confirmation t’attend aussi dans ta boîte.{' '}
+            <Link href="/compte">Choisis ton mot de passe</Link> pour te reconnecter en 2 secondes.
           </div>
         )}
         <p className="muted fil" style={{ fontSize: 14, margin: '0 0 12px' }}>
