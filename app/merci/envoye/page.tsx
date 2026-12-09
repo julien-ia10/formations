@@ -9,12 +9,26 @@ export const dynamic = 'force-dynamic';
 export default async function Envoye({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const sp = await searchParams;
   const c = await commande(sp.session || '');
+  // Vidéo « tu viens d'acheter » (Vimeo « id?h=hash »), la même pour toutes les formations.
+  const video = (process.env.VIDEO_MERCI || '').trim();
   return (
     <>
       <Entete connecte={false} />
       <main className="page">
         <div className="etroit" style={{ textAlign: 'center' }}>
-          <p style={{ fontSize: 48, margin: '0 0 8px' }} aria-hidden>📬</p>
+          {video ? (
+            <div style={{ position: 'relative', paddingTop: '56.25%', borderRadius: 16, overflow: 'hidden', marginBottom: 24 }}>
+              <iframe
+                src={`https://player.vimeo.com/video/${video}${video.includes('?') ? '&' : '?'}autoplay=1&title=0&byline=0&portrait=0`}
+                allow="autoplay; fullscreen; picture-in-picture"
+                allowFullScreen
+                title="Merci !"
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
+              />
+            </div>
+          ) : (
+            <p style={{ fontSize: 48, margin: '0 0 8px' }} aria-hidden>📬</p>
+          )}
           <h1>Merci, c’est validé !</h1>
           <p style={{ fontSize: 18 }}>
             Ton accès vient d’arriver dans ta boîte mail
