@@ -89,7 +89,7 @@ export function Formulaire(props: {
 
         <label htmlFor="email">Ton adresse e-mail</label>
         <input id="email" name="email" type="email" required autoComplete="email" inputMode="email" placeholder="toi@exemple.com" />
-        <p className="aide">Ton accès arrive sur cette adresse. Déjà client ? Mets la même.</p>
+        <p className="aide">Si tu as déjà un espace membre, entre l’e-mail associé.</p>
 
         {props.offres.length > 0 && (
           <>
