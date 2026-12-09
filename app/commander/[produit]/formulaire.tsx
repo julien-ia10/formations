@@ -28,8 +28,23 @@ export function Formulaire(props: {
     [props.prix, props.offres, choisies, remise],
   );
 
+  // Le code est gardé 7 jours dans un cookie : s'il ferme la page et revient sans le lien, il s'applique encore.
+  const [codeUtilise, setCodeUtilise] = useState(props.codeInitial);
   useEffect(() => {
-    if (props.codeInitial) verifierCode(props.slug, props.codeInitial).then(setVerif);
+    const garde = document.cookie.match(/(?:^|; )code_promo=([^;]*)/)?.[1];
+    const code = props.codeInitial || (garde ? decodeURIComponent(garde) : '');
+    if (!code) return;
+    setCodeUtilise(code);
+    verifierCode(props.slug, code).then((v) => {
+      if (v.ok) {
+        document.cookie = `code_promo=${encodeURIComponent(v.code)}; path=/; max-age=${7 * 24 * 3600}; samesite=lax; secure`;
+        setVerif(v);
+      } else {
+        document.cookie = 'code_promo=; path=/; max-age=0';
+        // Un code expiré gardé en mémoire disparaît sans message ; un code du lien affiche l'erreur.
+        if (props.codeInitial) setVerif(v);
+      }
+    });
   }, [props.slug, props.codeInitial]);
 
   async function envoyer(e: React.FormEvent<HTMLFormElement>) {
@@ -75,7 +90,7 @@ export function Formulaire(props: {
               <span className="prix">{euros(o.prix)}</span>
             </div>
           ))}
-        {verif && !verif.ok && <p className="code-ko">Code {props.codeInitial} : {verif.message}</p>}
+        {verif && !verif.ok && <p className="code-ko">Code {codeUtilise} : {verif.message}</p>}
         {remise > 0 && verif?.ok && (
           <div className="ligne-produit secondaire remise">
             <span>Code {verif.code} ({verif.libelle})</span>

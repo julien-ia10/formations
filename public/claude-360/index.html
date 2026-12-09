@@ -1035,5 +1035,9 @@ var C360_CONFIG = {
 })();
 </script>
 <!-- C360:END -->
+<script>
+/* Code promo dans le lien de la page de vente (…/claude-360/?code=XXX) : gardé 7 jours et transmis aux boutons Acheter. */
+(function(){try{var c=new URLSearchParams(location.search).get('code');if(c){document.cookie='code_promo='+encodeURIComponent(c)+'; path=/; max-age=604800; samesite=lax; secure';document.querySelectorAll('a[href^="/acheter/"]').forEach(function(a){a.href=a.getAttribute('href')+'?code='+encodeURIComponent(c);});}}catch(e){}})();
+</script>
 </body>
 </html>
