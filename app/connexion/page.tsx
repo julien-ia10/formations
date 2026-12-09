@@ -53,7 +53,7 @@ export default async function Connexion({ searchParams }: { searchParams: Promis
                   : 'Entre l’e-mail utilisé lors de ton achat. Tu reçois un lien qui te connecte en 1 clic.'}
               </p>
               <form action={demanderLien} className="carte" style={{ marginTop: 24 }}>
-                <input type="hidden" name="suite" value={oubli ? '/compte?nouveau=1' : sp.suite || '/espace'} />
+                <input type="hidden" name="suite" value={oubli ? '/compte?oubli=1' : sp.suite || '/espace'} />
                 {sp.erreur === 'email' && <p style={rouge}>Cette adresse e-mail ne semble pas valide.</p>}
                 {sp.erreur === 'envoi' && <p style={rouge}>L’envoi a échoué. Réessaie dans une minute.</p>}
                 {sp.erreur === 'expire' && <p style={rouge}>Ce lien d’accès a plus de 14 jours. Reçois-en un nouveau en 1 clic.</p>}

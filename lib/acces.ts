@@ -5,7 +5,8 @@ import { envoyerMail } from '@/lib/brevo';
 import { mailBienvenue } from '@/lib/mails';
 import { siteUrl } from '@/lib/env';
 import { APERCU } from '@/lib/apercu';
-import { produit as trouverProduit, PRODUITS } from '@/lib/catalogue';
+import { produit as trouverProduit, PRODUITS, toutesLesLecons } from '@/lib/catalogue';
+import { formation } from '@/lib/contenu';
 import { estAdmin } from '@/lib/admin';
 import { infosVente } from '@/lib/reglages';
 import { lienAcces } from '@/lib/lien-acces';
@@ -81,18 +82,34 @@ export async function accorderAcces(a: {
 
   if (nouveau) {
     if (a.coupon) await admin.rpc('utiliser_coupon', { c: a.coupon }).then(({ error: e }) => e && console.error('Coupon', e));
-    const noms = lignes.map((l) => trouverProduit(l.produit)?.nom ?? l.nom ?? 'Offre').join(' + ');
-    const prenom = (a.nom || '').split(' ')[0];
-    const m = mailBienvenue({ prenom, produit: noms, lien: lienAcces(email, `/espace/${lignes[0].produit}`) });
-    await envoyerMail({
-      a: email,
-      nom: a.nom || undefined,
-      sujet: m.sujet,
-      html: m.html,
-      texte: m.texte,
-    }).catch((e) => console.error('Mail de bienvenue', e));
+    await envoyerMailAcces(email, lignes.map((l) => l.produit), a.nom).catch((e) => console.error('Mail de bienvenue', e));
   }
   return { email, userId, produit: lignes[0]?.produit, nouveau };
+}
+
+// Première leçon d'une formation (« Bienvenue ») : c'est là qu'arrive un nouvel acheteur.
+export async function premiereLecon(slug: string) {
+  const p = trouverProduit(slug);
+  if (!p) return `/espace`;
+  try {
+    const l = toutesLesLecons(await formation(p))[0];
+    return l ? `/espace/${slug}/${l.slug}` : `/espace/${slug}`;
+  } catch {
+    return `/espace/${slug}`;
+  }
+}
+
+// Mail d'accès (après l'achat, ou renvoyé depuis la page de remerciement).
+export async function envoyerMailAcces(email: string, produits: string[], nom?: string | null) {
+  const noms = produits.map((s) => trouverProduit(s)?.nom ?? 'Offre').join(' + ');
+  const prenom = (nom || '').split(' ')[0];
+  const m = mailBienvenue({ prenom, produit: noms, lien: lienAcces(email, await premiereLecon(produits[0])) });
+  await envoyerMail({ a: email, nom: nom || undefined, sujet: m.sujet, html: m.html, texte: m.texte });
+}
+
+// Le compte a-t-il choisi un mot de passe ? (drapeau posé quand il le crée ou s'en sert)
+export function aUnMdp(user: { user_metadata?: Record<string, unknown> } | null | undefined) {
+  return Boolean(user?.user_metadata?.mdp);
 }
 
 // Enregistre un achat payé (appelé par le webhook Stripe ET par la page merci : sans doublon).

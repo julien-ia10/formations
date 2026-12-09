@@ -1,7 +1,7 @@
 'use server';
 import { redirect } from 'next/navigation';
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { creerCompte, jetonConnexion, lienConnexion } from '@/lib/acces';
+import { aUnMdp, creerCompte, jetonConnexion, lienConnexion, mesProduits } from '@/lib/acces';
 import { envoyerMail } from '@/lib/brevo';
 import { mailConnexion } from '@/lib/mails';
 import { estAdmin } from '@/lib/admin';
@@ -47,8 +47,14 @@ export async function seConnecterMdp(form: FormData) {
   const q = (e: string) => `/connexion?erreur=${e}&email=${encodeURIComponent(email)}${suite !== '/espace' ? `&suite=${encodeURIComponent(suite)}` : ''}`;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !mdp) redirect(q('mdp'));
   const sb = await supabaseServeur();
-  const { error } = await sb.auth.signInWithPassword({ email, password: mdp });
+  const { data, error } = await sb.auth.signInWithPassword({ email, password: mdp });
   if (error) redirect(q('mdp'));
+  if (!aUnMdp(data.user)) await sb.auth.updateUser({ data: { mdp: true } });
   if (estAdmin(email) && suite === '/espace') redirect('/admin');
+  // Par défaut, on atterrit directement sur sa formation (la première achetée du catalogue).
+  if (suite === '/espace') {
+    const mes = await mesProduits(data.user.id, email);
+    if (mes.length > 0) redirect(`/espace/${mes[0]}`);
+  }
   redirect(suite);
 }

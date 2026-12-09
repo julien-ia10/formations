@@ -24,8 +24,12 @@ h1 { font-size: clamp(28px, 5vw, 40px); }
 .btn { display: inline-block; background: var(--orange); color: #fff; border: 0; border-radius: 999px; padding: 14px 28px; font: 600 16px var(--sans); cursor: pointer; text-decoration: none; text-align: center; }
 .btn:hover { filter: brightness(1.05); }
 .btn.secondaire { background: transparent; color: var(--texte); border: 1px solid var(--ligne); }
-input[type=email] { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--ligne); background: var(--bg); color: var(--texte); font: 16px var(--sans); margin: 8px 0 16px; }
+input[type=email], input[type=password] { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--ligne); background: var(--bg); color: var(--texte); font: 16px var(--sans); margin: 8px 0 16px; }
 label { font-weight: 600; font-size: 14px; }
+.carte > label { display: block; }
+.bandeau-mdp { background: color-mix(in srgb, var(--orange) 14%, var(--bg)); border-bottom: 1px solid color-mix(in srgb, var(--orange) 35%, transparent); font-size: 14px; }
+.bandeau-mdp > div { max-width: 1080px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.bandeau-mdp a { font-weight: 600; white-space: nowrap; }
 .ok { background: color-mix(in srgb, var(--vert) 12%, transparent); border: 1px solid color-mix(in srgb, var(--vert) 40%, transparent); padding: 14px 16px; border-radius: 12px; }
 .grille { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 .barre { height: 6px; background: var(--ligne); border-radius: 99px; overflow: hidden; margin: 12px 0 4px; }

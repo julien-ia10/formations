@@ -45,10 +45,10 @@ export function mailBienvenue(opts: { prenom?: string; produit: string; lien: st
   const salut = opts.prenom ? `Salut ${echapper(opts.prenom)},` : 'Salut,';
   const sujet = `Ton accès à ${opts.produit}`;
   const html = gabarit(
-    [salut, `Merci pour ta confiance. Ton accès à <strong>${echapper(opts.produit)}</strong> est prêt.`, 'Clique ici pour ouvrir ta formation :'],
-    { texte: 'Ouvrir ma formation', lien: opts.lien },
+    [salut, `Merci pour ta confiance. Ton accès à <strong>${echapper(opts.produit)}</strong> est prêt.`, 'Clique ici, crée ton mot de passe, et ta formation s’ouvre :'],
+    { texte: 'Créer mon mot de passe et commencer', lien: opts.lien },
     [
-      'Ce lien te connecte directement pendant 14 jours. Ensuite, connecte-toi sur julienmassey.com/connexion avec cette adresse e-mail.',
+      'Ce lien marche pendant 14 jours. Ensuite, connecte-toi sur julienmassey.com/connexion avec ton e-mail et ton mot de passe.',
       ...bonus.map((b) => `${echapper(b.nom)} : <a href="${echapper(b.lien)}" style="color:${BLEU}">${echapper(b.lien)}</a>`),
       'Ta facture arrive dans un mail séparé. Une question ? Réponds simplement à ce mail.',
     ],
@@ -57,10 +57,10 @@ export function mailBienvenue(opts: { prenom?: string; produit: string; lien: st
 
 Merci pour ta confiance. Ton accès à ${opts.produit} est prêt.
 
-Ouvre ta formation ici :
+Crée ton mot de passe et ouvre ta formation ici :
 ${opts.lien}
 
-Ce lien te connecte directement pendant 14 jours. Ensuite, connecte-toi sur julienmassey.com/connexion avec cette adresse e-mail.
+Ce lien marche pendant 14 jours. Ensuite, connecte-toi sur julienmassey.com/connexion avec ton e-mail et ton mot de passe.
 ${bonus.map((b) => `\n${b.nom} : ${b.lien}\n`).join('')}
 Ta facture arrive dans un mail séparé. Une question ? Réponds simplement à ce mail.
 

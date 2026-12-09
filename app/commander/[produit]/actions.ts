@@ -7,7 +7,6 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { stripe } from '@/lib/stripe';
 import { siteUrl } from '@/lib/env';
 import { accorderAcces } from '@/lib/acces';
-import { lienAcces } from '@/lib/lien-acces';
 import { APERCU } from '@/lib/apercu';
 import { offresDe } from '@/lib/offres';
 
@@ -73,14 +72,15 @@ export async function commander(slug: string, form: FormData): Promise<Resultat>
   if (total === 0) {
     const h = await headers();
     console.log('Commande gratuite', email, code, h.get('x-forwarded-for'));
+    const session = `gratuit_${crypto.randomUUID()}`;
     await accorderAcces({
       email,
-      session: `gratuit_${crypto.randomUUID()}`,
+      session,
       lignes: lignes.map((l) => ({ produit: l.slug, nom: l.nom, montant: 0 })),
       coupon: code,
       remise,
     });
-    return { url: lienAcces(email, `/espace/${p.slug}`) };
+    return { url: `/merci/envoye?session=${session}` };
   }
 
   try {
