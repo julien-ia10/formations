@@ -89,6 +89,9 @@ export async function commander(slug: string, form: FormData): Promise<Resultat>
     const RENONCIATION =
       `J’accepte les [conditions de vente](${site}/cgv), je demande l’accès immédiat à la formation ` +
       `et je reconnais perdre mon droit de rétractation dès le début de l’accès (la garantie de remboursement de 14 jours reste valable).`;
+    // Rappel du prix de lancement au-dessus du bouton « Payer » (Stripe n'accepte que du texte court).
+    const lancement = infos.finLancement && infos.prixBarre && Date.now() < new Date(infos.finLancement).getTime();
+    const RAPPEL = lancement ? 'Prix de lancement valable jusqu’à dimanche 23h59 (heure de Paris).' : undefined;
     const parametres = {
       mode: 'payment' as const,
       locale: 'fr',
@@ -128,13 +131,13 @@ export async function commander(slug: string, form: FormData): Promise<Resultat>
       s = await stripe().checkout.sessions.create({
         ...parametres,
         consent_collection: { terms_of_service: 'required' },
-        custom_text: { terms_of_service_acceptance: { message: RENONCIATION } },
+        custom_text: { terms_of_service_acceptance: { message: RENONCIATION }, ...(RAPPEL ? { submit: { message: RAPPEL } } : {}) },
       });
     } catch (e) {
       // Stripe refuse la case si l'URL des conditions n'est pas renseignée dans son tableau de bord : on garde la mention.
       if (!/terms of service/i.test(String((e as Error)?.message))) throw e;
       console.error('Case CGV Stripe indisponible (URL des conditions manquante dans Stripe)', e);
-      s = await stripe().checkout.sessions.create({ ...parametres, custom_text: { submit: { message: RENONCIATION } } });
+      s = await stripe().checkout.sessions.create({ ...parametres, custom_text: { submit: { message: RAPPEL ? `${RAPPEL} ${RENONCIATION}` : RENONCIATION } } });
     }
     return { url: s.url! };
   } catch (e) {
