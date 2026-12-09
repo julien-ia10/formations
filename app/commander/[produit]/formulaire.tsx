@@ -76,6 +76,7 @@ export function Formulaire(props: {
               <span className="prix">{euros(o.prix)}</span>
             </div>
           ))}
+        {verif && !verif.ok && <p className="code-ko">Code {props.codeInitial} : {verif.message}</p>}
         {remise > 0 && verif?.ok && (
           <div className="ligne-produit secondaire remise">
             <span>Code {verif.code} ({verif.libelle})</span>
@@ -126,9 +127,13 @@ export function Formulaire(props: {
           </>
         )}
 
-        <p className="mention">
-          En continuant, tu acceptes les <Link href="/cgv" target="_blank">conditions de vente</Link>.
-        </p>
+        <label className="accord">
+          <input type="checkbox" name="accord" value="oui" required />
+          <span>
+            J’accepte les <Link href="/cgv" target="_blank">conditions de vente</Link> et je demande l’accès immédiat à la
+            formation. Je reconnais perdre mon droit de rétractation de 14 jours (la garantie de remboursement reste valable).
+          </span>
+        </label>
 
         {erreur && <p className="code-ko" role="alert">{erreur}</p>}
 

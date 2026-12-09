@@ -110,6 +110,9 @@ label { font-weight: 600; font-size: 14px; }
 .code-ko { color: #C2410C; font-size: 14px; margin: 6px 0 0; }
 .mention { font-size: 13px; color: var(--muted); margin: 20px 0 12px; text-align: center; }
 .mention a { color: inherit; }
+.accord { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: var(--muted); margin: 20px 0 14px; cursor: pointer; }
+.accord input { width: 18px; height: 18px; flex: none; margin: 1px 0 0; accent-color: #E8590C; }
+.accord a { color: inherit; text-decoration: underline; }
 .cgv { display: flex; gap: 12px; align-items: flex-start; font-weight: 400; font-size: 13px; line-height: 1.5; color: var(--muted); margin: 22px 0 18px; cursor: pointer; }
 .cgv input { width: 18px; height: 18px; accent-color: var(--orange); margin: 1px 0 0; flex: 0 0 auto; }
 .btn.payer { width: 100%; padding: 18px; font-size: 17px; background: var(--orange); color: #fff; }

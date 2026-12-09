@@ -34,6 +34,7 @@ export async function commander(slug: string, form: FormData): Promise<Resultat>
   if (!p) return { erreur: 'Produit introuvable.' };
   const email = String(form.get('email') || '').trim().toLowerCase();
   if (!EMAIL.test(email)) return { erreur: 'Vérifie ton adresse e-mail.' };
+  if (form.get('accord') !== 'oui') return { erreur: 'Coche la case pour accepter les conditions de vente.' };
 
   const infos = await infosVente(p);
   if (!infos.enVente) return { erreur: 'Ce produit n’est pas en vente pour le moment.' };
