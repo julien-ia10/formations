@@ -27,8 +27,9 @@ export default async function Envoye({ searchParams }: { searchParams: Promise<R
           </p>
           <div className="carte" style={{ textAlign: 'left', marginTop: 24 }}>
             <ol style={{ margin: 0, paddingLeft: 20, lineHeight: 1.8 }}>
-              <li>Ouvre l’e-mail « Ton accès à … ».</li>
-              <li>Clique sur le bouton et crée ton mot de passe.</li>
+              <li>Ouvre l’e-mail « Merci…, voici l’accès à ta formation ».</li>
+              <li>Clique sur « Accéder à la formation ».</li>
+              <li>Pas encore de compte chez moi ? Crée simplement ton mot de passe.</li>
               <li>Ta formation s’ouvre directement.</li>
             </ol>
             <p className="muted" style={{ fontSize: 14, margin: '16px 0 0' }}>

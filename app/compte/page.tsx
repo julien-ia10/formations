@@ -42,7 +42,7 @@ export default async function Compte({ searchParams }: { searchParams: Promise<R
               <h2 style={{ fontSize: 20, marginTop: 0 }}>{sp.oubli ? 'Choisis ton nouveau mot de passe' : sp.nouveau ? 'Crée ton mot de passe' : 'Mot de passe'}</h2>
               <p className="muted" style={{ marginTop: 0, fontSize: 15 }}>
                 {sp.nouveau
-                  ? 'Dernière étape avant ta formation. Tu te connecteras avec ton e-mail et ce mot de passe. 8 caractères minimum.'
+                  ? 'Pour te reconnecter la prochaine fois. Juste après, ta formation s’ouvre. 8 caractères minimum.'
                   : 'Pour te reconnecter avec ton e-mail et ce mot de passe. 8 caractères minimum.'}
               </p>
               {sp.erreur && <p style={{ color: 'var(--orange)', marginTop: 0 }}>{ERREURS[sp.erreur] ?? ERREURS.echec}</p>}

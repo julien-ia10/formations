@@ -42,27 +42,31 @@ Julien`;
 
 export function mailBienvenue(opts: { prenom?: string; produit: string; lien: string; bonus?: { nom: string; lien: string }[] }) {
   const bonus = opts.bonus ?? [];
-  const salut = opts.prenom ? `Salut ${echapper(opts.prenom)},` : 'Salut,';
-  const sujet = `Ton accès à ${opts.produit}`;
+  const prenom = (opts.prenom || '').trim();
+  const sujet = prenom ? `Merci ${prenom}, voici l’accès à ta formation` : 'Merci, voici l’accès à ta formation';
   const html = gabarit(
-    [salut, `Merci pour ta confiance. Ton accès à <strong>${echapper(opts.produit)}</strong> est prêt.`, 'Clique ici, crée ton mot de passe, et ta formation s’ouvre :'],
-    { texte: 'Créer mon mot de passe et commencer', lien: opts.lien },
     [
-      'Ce lien marche pendant 14 jours. Ensuite, connecte-toi sur julienmassey.com/connexion avec ton e-mail et ton mot de passe.',
+      prenom ? `Merci ${echapper(prenom)} !` : 'Merci !',
+      `Ton accès à <strong>${echapper(opts.produit)}</strong> est prêt. Clique sur le bouton pour l’ouvrir :`,
+    ],
+    { texte: 'Accéder à la formation', lien: opts.lien },
+    [
+      'Pas encore de compte chez moi ? On te demandera simplement de créer ton mot de passe, pour te reconnecter la prochaine fois. Ensuite, ta formation s’ouvre directement.',
+      'Ce bouton marche pendant 14 jours. Après, connecte-toi sur julienmassey.com/connexion avec ton e-mail et ton mot de passe.',
       ...bonus.map((b) => `${echapper(b.nom)} : <a href="${echapper(b.lien)}" style="color:${BLEU}">${echapper(b.lien)}</a>`),
-      'Ta facture arrive dans un mail séparé. Une question ? Réponds simplement à ce mail.',
+      'Si tu as payé, ta facture arrive dans un mail séparé. Une question ? Réponds simplement à ce mail.',
     ],
   );
-  const texte = `${opts.prenom ? `Salut ${opts.prenom},` : 'Salut,'}
+  const texte = `${prenom ? `Merci ${prenom} !` : 'Merci !'}
 
-Merci pour ta confiance. Ton accès à ${opts.produit} est prêt.
-
-Crée ton mot de passe et ouvre ta formation ici :
+Ton accès à ${opts.produit} est prêt. Ouvre-le ici :
 ${opts.lien}
 
-Ce lien marche pendant 14 jours. Ensuite, connecte-toi sur julienmassey.com/connexion avec ton e-mail et ton mot de passe.
+Pas encore de compte chez moi ? On te demandera simplement de créer ton mot de passe, pour te reconnecter la prochaine fois. Ensuite, ta formation s’ouvre directement.
+
+Ce lien marche pendant 14 jours. Après, connecte-toi sur julienmassey.com/connexion avec ton e-mail et ton mot de passe.
 ${bonus.map((b) => `\n${b.nom} : ${b.lien}\n`).join('')}
-Ta facture arrive dans un mail séparé. Une question ? Réponds simplement à ce mail.
+Si tu as payé, ta facture arrive dans un mail séparé. Une question ? Réponds simplement à ce mail.
 
 Julien`;
   return { sujet, html, texte };
