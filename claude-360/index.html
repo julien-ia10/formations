@@ -27,7 +27,7 @@
     APERÇUS             -> dossier apercus/ (vignettes des parties + jeu de cartes). Sur Systeme.io : remplace chaque src="apercus/..." par l'URL complète.
                            Pour une vidéo à la place d'une capture : remplace <img ...> par
                            <video src="URL.mp4" autoplay muted loop playsinline></video> (même emplacement).
-  VIDÉO : vidéo YouTube de test intégrée (chercher « VIDÉO »). Le code Vidalytics est gardé en commentaire juste en dessous.
+  VIDÉO : la VSL Vimeo est intégrée (chercher « VIDÉO »). Le code Vidalytics est gardé en commentaire juste en dessous.
   TÉMOIGNAGES : chercher « TÉMOIGNAGE À AJOUTER ».
 ================================================================
 -->
@@ -582,9 +582,8 @@
     <h2 class="c360-h2">Fais travailler Claude pour toi <span class="c360-hl">dès ce soir</span>.</h2>
     <div class="c360-video-card">
       <div class="c360-video-slot">
-        <!-- ====== VIDÉO (YouTube de test : remplace le lien embed par le tien) ====== -->
-        <!-- APERÇU TEMPORAIRE : image + faux bouton lecture. Pour remettre la vidéo YouTube, supprime la ligne suivante et retire les marques de commentaire autour de l'iframe. -->
-        <div class="c360-video-ratio c360-fakeplayer"><img src="video-apercu.jpg" alt="Julien Massey présente Claude 360°" width="1280" height="720" loading="lazy"><span class="c360-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span></div>
+        <!-- ====== VIDÉO : la VSL (Vimeo « VSL FINALE », 4 min 27) ====== -->
+        <div class="c360-video-ratio"><iframe src="https://player.vimeo.com/video/1253870540?h=3a12a6bc74&amp;title=0&amp;byline=0&amp;portrait=0" title="Claude 360° : la vidéo de présentation" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
         <!-- <div class="c360-video-ratio"><iframe src="https://www.youtube.com/embed/nHqCp7AQkE0" title="Vidéo de présentation Claude 360°" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div> -->
         <!-- Pour revenir à Vidalytics : supprime la ligne ci-dessus et colle ce code à la place.
 <div id="vidalytics_embed_mXJsxMmJDtN0suLO" style="width: 100%; position:relative; padding-top: 56.25%;"></div>
