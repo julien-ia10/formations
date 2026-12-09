@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { commander, verifierCode, type Verif } from './actions';
 
 export type OffreAffichee = { id: string; nom: string; texte: string; prix: number; prixNormal?: number; badge?: string; image?: string };
@@ -127,13 +126,7 @@ export function Formulaire(props: {
           </>
         )}
 
-        <label className="accord">
-          <input type="checkbox" name="accord" value="oui" required />
-          <span>
-            J’accepte les <Link href="/cgv" target="_blank">conditions de vente</Link> et je demande l’accès immédiat à la
-            formation. Je reconnais perdre mon droit de rétractation de 14 jours (la garantie de remboursement reste valable).
-          </span>
-        </label>
+
 
         {erreur && <p className="code-ko" role="alert">{erreur}</p>}
 

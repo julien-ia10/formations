@@ -34,7 +34,6 @@ export async function commander(slug: string, form: FormData): Promise<Resultat>
   if (!p) return { erreur: 'Produit introuvable.' };
   const email = String(form.get('email') || '').trim().toLowerCase();
   if (!EMAIL.test(email)) return { erreur: 'Vérifie ton adresse e-mail.' };
-  if (form.get('accord') !== 'oui') return { erreur: 'Coche la case pour accepter les conditions de vente.' };
 
   const infos = await infosVente(p);
   if (!infos.enVente) return { erreur: 'Ce produit n’est pas en vente pour le moment.' };
@@ -86,8 +85,12 @@ export async function commander(slug: string, form: FormData): Promise<Resultat>
 
   try {
     const site = siteUrl();
-    const s = await stripe().checkout.sessions.create({
-      mode: 'payment',
+    // Case obligatoire sur la page Stripe : CGV + accès immédiat + renonciation au droit de rétractation.
+    const RENONCIATION =
+      `J’accepte les [conditions de vente](${site}/cgv), je demande l’accès immédiat à la formation ` +
+      `et je reconnais perdre mon droit de rétractation dès le début de l’accès (la garantie de remboursement de 14 jours reste valable).`;
+    const parametres = {
+      mode: 'payment' as const,
       locale: 'fr',
       customer_email: email,
       line_items: lignes.map((l) => ({
@@ -119,7 +122,20 @@ export async function commander(slug: string, form: FormData): Promise<Resultat>
       payment_intent_data: { metadata: { produit: p.slug }, description: lignes.map((l) => l.nom).join(' + ') },
       success_url: `${site}/merci?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${site}/commander/${p.slug}`,
-    });
+    };
+    let s;
+    try {
+      s = await stripe().checkout.sessions.create({
+        ...parametres,
+        consent_collection: { terms_of_service: 'required' },
+        custom_text: { terms_of_service_acceptance: { message: RENONCIATION } },
+      });
+    } catch (e) {
+      // Stripe refuse la case si l'URL des conditions n'est pas renseignée dans son tableau de bord : on garde la mention.
+      if (!/terms of service/i.test(String((e as Error)?.message))) throw e;
+      console.error('Case CGV Stripe indisponible (URL des conditions manquante dans Stripe)', e);
+      s = await stripe().checkout.sessions.create({ ...parametres, custom_text: { submit: { message: RENONCIATION } } });
+    }
     return { url: s.url! };
   } catch (e) {
     console.error('Création du paiement', e);
