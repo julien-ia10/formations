@@ -77,7 +77,8 @@ async function toutLire<T>(table: string, colonnes = '*', ordre = 'cree_le'): Pr
 
 export async function lireVentes(): Promise<Vente[]> {
   if (APERCU) return demo().ventes;
-  return toutLire<Vente>('achats');
+  // Accès offerts depuis l'admin (session « offert_… ») : ce ne sont pas des ventes.
+  return (await toutLire<Vente>('achats')).filter((v) => !v.stripe_session?.startsWith('offert_'));
 }
 export async function lireContacts(): Promise<Contact[]> {
   if (APERCU) return demo().contacts;

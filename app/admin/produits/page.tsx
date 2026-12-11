@@ -5,7 +5,7 @@ import { lireReglages, lireVentes, encaisse, euros } from '@/lib/admin/donnees';
 import { prixDuJour } from '@/lib/reglages';
 import { videoDe } from '@/lib/catalogue';
 import { EnTete, Tuile } from '../tuile';
-import { enregistrerProduit } from '../actions';
+import { enregistrerProduit, offrirAcces } from '../actions';
 
 export const metadata = { title: 'Produits' };
 
@@ -24,6 +24,7 @@ export default async function Produits({ searchParams }: { searchParams: Promise
     <>
       <EnTete titre="Produits" sous="Tes formations, leurs chiffres et leur prix." />
       {sp.erreur && <p className="code-ko" role="alert">{sp.erreur}</p>}
+      {sp.offert && <p className="code-ok" role="status">Accès offert à {sp.offert}. Le mail d’accès est parti. Ce n’est pas compté comme une vente.</p>}
       {sp.ok && <p className="code-ok" role="status">Enregistré. Le nouveau prix s’applique tout de suite à la page de commande.</p>}
       {PRODUITS.map((p, i) => {
         const r = reglages.find((x) => x.slug === p.slug);
@@ -68,6 +69,15 @@ export default async function Produits({ searchParams }: { searchParams: Promise
                 <button className="btn">Enregistrer</button>
               </form>
               <p className="muted petit-texte">Le prix affiché sur la page de vente reste celui du texte de la page : pense à le changer aussi si tu changes le prix ici.</p>
+            </details>
+            <details className="reglages">
+              <summary>Offrir cette formation</summary>
+              <form action={offrirAcces} className="formulaire-admin grille-champs">
+                <input type="hidden" name="produit" value={p.slug} />
+                <label>E-mail de la personne<input name="email" type="email" required /></label>
+                <button className="btn">Offrir l’accès</button>
+              </form>
+              <p className="muted petit-texte">La personne reçoit le mail d’accès habituel (avec les bonus). Ça n’apparaît pas dans les ventes.</p>
             </details>
           </section>
         );

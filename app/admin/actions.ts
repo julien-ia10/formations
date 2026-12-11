@@ -6,6 +6,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { normaliserCode } from '@/lib/coupons';
 import { produit } from '@/lib/catalogue';
 import { APERCU } from '@/lib/apercu';
+import { accorderAcces } from '@/lib/acces';
 
 function centimes(v: FormDataEntryValue | null) {
   const n = Number(String(v ?? '').replace(/\s/g, '').replace(',', '.'));
@@ -117,4 +118,23 @@ export async function supprimerUpsell(form: FormData) {
   const id = String(form.get('id') || '');
   if (!APERCU) await supabaseAdmin().from('upsells').delete().eq('id', id);
   revalidatePath('/admin/upsells');
+}
+
+// Offrir une formation (ami, partenaire) : accès + mail d'accès habituel, sans compter de vente.
+export async function offrirAcces(form: FormData) {
+  await exigerAdmin();
+  const slug = String(form.get('produit') || '');
+  const email = String(form.get('email') || '').trim().toLowerCase();
+  if (!produit(slug)) redirect('/admin/produits?erreur=' + encodeURIComponent('Produit inconnu.'));
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) redirect('/admin/produits?erreur=' + encodeURIComponent('Adresse e-mail non valable.'));
+  if (!APERCU) {
+    try {
+      await accorderAcces({ email, session: `offert_${crypto.randomUUID()}`, lignes: [{ produit: slug, montant: 0 }] });
+    } catch (e) {
+      console.error('Offrir accès', e);
+      redirect('/admin/produits?erreur=' + encodeURIComponent('Accès impossible à créer.'));
+    }
+  }
+  revalidatePath('/admin', 'layout');
+  redirect('/admin/produits?offert=' + encodeURIComponent(email));
 }

@@ -83,7 +83,7 @@ export async function accorderAcces(a: {
   if (nouveau) {
     if (a.coupon) await admin.rpc('utiliser_coupon', { c: a.coupon }).then(({ error: e }) => e && console.error('Coupon', e));
     await envoyerMailAcces(email, lignes.map((l) => l.produit), a.nom).catch((e) => console.error('Mail de bienvenue', e));
-    await envoyerAlerteVente({ ...a, email, lignes }).catch((e) => console.error('Alerte vente', e));
+    if (!a.session.startsWith('offert_')) await envoyerAlerteVente({ ...a, email, lignes }).catch((e) => console.error('Alerte vente', e));
   }
   return { email, userId, produit: lignes[0]?.produit, nouveau };
 }
