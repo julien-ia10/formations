@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin
+Disallow: /espace
+Disallow: /compte
+Disallow: /acces
+Disallow: /merci
+Disallow: /api/

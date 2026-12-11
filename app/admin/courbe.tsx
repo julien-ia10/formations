@@ -11,9 +11,10 @@ function formater(v: number, format: 'euros' | 'nombre') {
 function jourLisible(k: string) {
   return new Date(k + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 }
-function graduations(max: number) {
+function graduations(max: number, unite = 1) {
   if (max <= 0) return [0];
-  const brut = max / 3;
+  // Pas minimum d'une unité (1 € ou 1 vente) : sinon les graduations arrondies se répètent (« 1 €, 1 € »).
+  const brut = Math.max(max / 3, unite);
   const p = Math.pow(10, Math.floor(Math.log10(brut)));
   const pas = [1, 2, 2.5, 5, 10].map((m) => m * p).find((x) => x >= brut) ?? brut;
   return [0, pas, pas * 2, pas * 3];
@@ -24,7 +25,7 @@ export function Courbe({ points, format, titre }: { points: Point[]; format: 'eu
   const [survol, setSurvol] = useState<number | null>(null);
   const ref = useRef<SVGSVGElement>(null);
   const max = Math.max(...points.map((p) => p.valeur), 0);
-  const ticks = graduations(max);
+  const ticks = graduations(max, format === 'euros' ? 100 : 1);
   const haut = ticks[ticks.length - 1] || 1;
   const x = (i: number) => D + (points.length <= 1 ? 0 : (i * (L - D - G)) / (points.length - 1));
   const y = (v: number) => G + (1 - v / haut) * (H - G - B);

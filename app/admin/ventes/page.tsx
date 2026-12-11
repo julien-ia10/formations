@@ -26,7 +26,7 @@ export default async function Ventes({ searchParams }: { searchParams: Promise<R
       <div className="tuiles">
         <Tuile titre="Revenu" valeur={euros(encaisse(v))} evolution={variation(encaisse(v), encaisse(avant))} />
         <Tuile titre="Ventes" valeur={String(actives.length)} evolution={variation(actives.length, avant.filter((x) => x.statut === 'actif').length)} />
-        <Tuile titre="Panier moyen" valeur={euros(moyen)} />
+        <Tuile titre="Panier moyen" valeur={euros(moyen, true)} />
         <Tuile titre="Remboursements" valeur={String(rembourses.length)} detail={rembourses.length ? euros(rembourses.reduce((t, x) => t + x.montant, 0)) : 'aucun'} />
       </div>
       <section className="admin-bloc">
