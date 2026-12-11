@@ -71,3 +71,37 @@ Si tu as payé, ta facture arrive dans un mail séparé. Une question ? Réponds
 Julien`;
   return { sujet, html, texte };
 }
+
+// Alerte interne à chaque vente (pour Julien) : texte simple, lien vers Stripe.
+export function mailAlerteVente(v: {
+  email: string;
+  nom?: string | null;
+  pays?: string | null;
+  lignes: { nom: string; montant: number }[];
+  total: number;
+  coupon?: string | null;
+  lienStripe?: string | null;
+}) {
+  const e = (c: number) => (c / 100).toLocaleString('fr-FR', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
+  const produits = v.lignes.map((l) => l.nom).join(' + ');
+  const sujet = `Nouvelle vente : ${produits} (${e(v.total)})`;
+  const infos = [
+    `Client : ${v.nom ? `${v.nom} · ` : ''}${v.email}${v.pays ? ` (${v.pays})` : ''}`,
+    ...v.lignes.map((l) => `${l.nom} : ${e(l.montant)}`),
+    `Total : ${e(v.total)}${v.coupon ? ` (code ${v.coupon})` : ''}`,
+  ];
+  const lien = v.lienStripe || 'https://julienmassey.com/admin/ventes';
+  const html = gabarit(
+    ['Nouvelle vente 🎉', ...infos.map(echapper)],
+    { texte: v.lienStripe ? 'Voir le paiement dans Stripe' : 'Voir les ventes', lien },
+    [`Toutes les ventes : <a href="https://julienmassey.com/admin/ventes" style="color:${BLEU}">julienmassey.com/admin/ventes</a>`],
+  );
+  const texte = `Nouvelle vente
+
+${infos.join('\n')}
+
+${lien}
+
+Toutes les ventes : https://julienmassey.com/admin/ventes`;
+  return { sujet, html, texte };
+}

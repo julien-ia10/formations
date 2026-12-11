@@ -2,7 +2,7 @@ import 'server-only';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { stripe } from '@/lib/stripe';
 import { envoyerMail } from '@/lib/brevo';
-import { mailBienvenue } from '@/lib/mails';
+import { mailAlerteVente, mailBienvenue } from '@/lib/mails';
 import { siteUrl } from '@/lib/env';
 import { APERCU } from '@/lib/apercu';
 import { produit as trouverProduit, PRODUITS, toutesLesLecons } from '@/lib/catalogue';
@@ -83,8 +83,26 @@ export async function accorderAcces(a: {
   if (nouveau) {
     if (a.coupon) await admin.rpc('utiliser_coupon', { c: a.coupon }).then(({ error: e }) => e && console.error('Coupon', e));
     await envoyerMailAcces(email, lignes.map((l) => l.produit), a.nom).catch((e) => console.error('Mail de bienvenue', e));
+    await envoyerAlerteVente({ ...a, email, lignes }).catch((e) => console.error('Alerte vente', e));
   }
   return { email, userId, produit: lignes[0]?.produit, nouveau };
+}
+
+// Mail interne à Julien à chaque nouvelle vente. Destinataires : ALERTE_VENTES, sinon ADMIN_EMAILS (variables Vercel).
+async function envoyerAlerteVente(a: { email: string; nom?: string | null; pays?: string | null; paiement?: string | null; lignes: { produit: string; nom?: string; montant: number }[]; coupon?: string | null }) {
+  const dest = (process.env.ALERTE_VENTES || process.env.ADMIN_EMAILS || '').split(',').map((x) => x.trim()).filter(Boolean);
+  if (dest.length === 0) return;
+  const lignes = a.lignes.map((l) => ({ nom: trouverProduit(l.produit)?.nom ?? l.nom ?? l.produit, montant: l.montant }));
+  const m = mailAlerteVente({
+    email: a.email,
+    nom: a.nom,
+    pays: a.pays,
+    lignes,
+    total: lignes.reduce((t, l) => t + l.montant, 0),
+    coupon: a.coupon,
+    lienStripe: a.paiement ? `https://dashboard.stripe.com/payments/${a.paiement}` : null,
+  });
+  for (const d of dest) await envoyerMail({ a: d, sujet: m.sujet, html: m.html, texte: m.texte });
 }
 
 // Première leçon d'une formation (« Bienvenue ») : c'est là qu'arrive un nouvel acheteur.
