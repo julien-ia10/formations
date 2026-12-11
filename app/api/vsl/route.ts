@@ -8,13 +8,13 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: Request) {
   const qualite = new URL(req.url).searchParams.get('q') === '1080p' ? '1080p' : '720p';
   try {
-    const r = await fetch(`https://api.vimeo.com/videos/${VSL}?fields=play.progressive`, {
+    const r = await fetch(`https://api.vimeo.com/videos/${VSL}?fields=play.progressive,download`, {
       headers: { Authorization: `bearer ${process.env.VIMEO_TOKEN}`, Accept: 'application/vnd.vimeo.*+json;version=3.4' },
       cache: 'no-store',
     });
-    if (!r.ok) throw new Error(`Vimeo ${r.status}`);
-    const d = (await r.json()) as { play?: { progressive?: { rendition: string; link: string }[] } };
-    const liste = d.play?.progressive ?? [];
+    if (!r.ok) throw new Error(`Vimeo ${r.status} ${await r.text()}`);
+    const d = (await r.json()) as { play?: { progressive?: { rendition: string; link: string }[] }; download?: { rendition: string; link: string }[] };
+    const liste = d.play?.progressive?.length ? d.play.progressive : (d.download ?? []);
     const f = liste.find((x) => x.rendition === qualite) ?? liste.find((x) => x.rendition === '720p') ?? liste[0];
     if (!f) throw new Error('Aucun fichier');
     const res = NextResponse.redirect(f.link, 302);
