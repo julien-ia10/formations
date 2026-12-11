@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { PRODUITS, toutesLesLecons } from '@/lib/catalogue';
+import { PRODUITS } from '@/lib/catalogue';
+import { modulesDe } from '@/lib/contenu';
 import { lireReglages, lireVentes, encaisse, euros } from '@/lib/admin/donnees';
 import { prixDuJour } from '@/lib/reglages';
 import { videoDe } from '@/lib/catalogue';
@@ -17,19 +18,20 @@ function dateLocale(iso?: string | null) {
 
 export default async function Produits({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const sp = await searchParams;
-  const [ventes, reglages] = await Promise.all([lireVentes(), lireReglages()]);
+  const [ventes, reglages, contenus] = await Promise.all([lireVentes(), lireReglages(), Promise.all(PRODUITS.map((p) => modulesDe(p)))]);
 
   return (
     <>
       <EnTete titre="Produits" sous="Tes formations, leurs chiffres et leur prix." />
       {sp.erreur && <p className="code-ko" role="alert">{sp.erreur}</p>}
       {sp.ok && <p className="code-ok" role="status">Enregistré. Le nouveau prix s’applique tout de suite à la page de commande.</p>}
-      {PRODUITS.map((p) => {
+      {PRODUITS.map((p, i) => {
         const r = reglages.find((x) => x.slug === p.slug);
         const infos = { prix: r?.prix ?? p.prix, prixBarre: r?.prix_barre ?? p.prixBarre, finLancement: r?.fin_lancement ?? p.finLancement, enVente: r?.en_vente ?? p.enVente ?? true };
         const siennes = ventes.filter((v) => v.produit === p.slug);
         const eleves = new Set(siennes.filter((v) => v.statut === 'actif').map((v) => v.email)).size;
-        const lecons = toutesLesLecons(p);
+        // Contenu édité dans l'admin (sinon catalogue du code).
+        const lecons = contenus[i].flatMap((m) => m.lecons);
         const avecVideo = lecons.filter((l) => videoDe(p.slug, l)).length;
         return (
           <section key={p.slug} className="admin-bloc produit-admin">
