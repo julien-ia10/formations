@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { lireContacts, lireVentes, depuis, parJour, dateHeure, euros } from '@/lib/admin/donnees';
 import { produit } from '@/lib/catalogue';
+import { LISTES } from '@/lib/liste-attente';
 import { Courbe } from '../courbe';
 import { EnTete, Tuile } from '../tuile';
 
@@ -31,7 +32,7 @@ export default async function Audience({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <EnTete titre="Audience" sous="Toute personne qui a laissé son e-mail sur la page de commande. Clique sur un e-mail pour voir ce que la personne a regardé.">
+      <EnTete titre="Audience" sous="Toute personne qui a laissé son e-mail sur la page de commande ou une liste d’attente. Clique sur un e-mail pour voir ce que la personne a regardé.">
         <a className="btn secondaire petit" href={`/admin/export?type=audience&f=${f}`}>Exporter (CSV)</a>
       </EnTete>
       <div className="tuiles">
@@ -66,9 +67,9 @@ export default async function Audience({ searchParams }: { searchParams: Promise
                     <td><Link href={`/admin/audience/${encodeURIComponent(c.email)}`} className="lien-contact"><strong>{c.email}</strong></Link>{c.prenom && <small>{c.prenom}</small>}</td>
                     <td className="nowrap">{dateHeure(c.cree_le)}</td>
                     <td>
-                      <span className={`pastille ${estClient(c.email) ? 'client' : ''}`}>{estClient(c.email) ? 'Client' : 'Commande commencée'}</span>
+                      <span className={`pastille ${estClient(c.email) ? 'client' : ''}`}>{estClient(c.email) ? 'Client' : c.source === 'liste-attente' ? 'Liste d’attente' : 'Commande commencée'}</span>
                     </td>
-                    <td>{c.produit ? produit(c.produit)?.nom ?? c.produit : '—'}</td>
+                    <td>{c.produit ? produit(c.produit)?.nom ?? LISTES[c.produit]?.nom ?? c.produit : '—'}</td>
                     <td className="d nowrap">{depense.has(c.email) ? euros(depense.get(c.email)!) : <span className="muted">—</span>}</td>
                   </tr>
                 ))}

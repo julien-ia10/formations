@@ -105,3 +105,24 @@ ${lien}
 Toutes les ventes : https://julienmassey.com/admin/ventes`;
   return { sujet, html, texte };
 }
+
+// Confirmation d'inscription à une liste d'attente (pas de bouton : rien à faire).
+export function mailListeAttente(opts: { prenom?: string; produit: string }) {
+  const prenom = (opts.prenom || '').trim();
+  const sujet = `C’est noté : tu es sur la liste d’attente ${opts.produit}`;
+  const lignes = [
+    prenom ? `Salut ${prenom},` : 'Salut,',
+    `C’est noté : tu es sur la liste d’attente de ${opts.produit}.`,
+    'Le jour de l’ouverture, tu seras prévenu en premier, avec le prix de lancement.',
+    'D’ici là, une question ou une fonctionnalité que tu veux absolument voir dans la formation ? Réponds simplement à ce mail, je lis tout.',
+    'Julien',
+  ];
+  const html = `<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#ffffff">
+<div style="max-width:520px;margin:0 auto;padding:32px 20px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#1a1a1a">
+${lignes.map((t) => `<p style="margin:0 0 16px">${echapper(t)}</p>`).join('\n')}
+</div>
+</body></html>`;
+  return { sujet, html, texte: lignes.join('\n\n') };
+}

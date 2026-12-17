@@ -7,7 +7,10 @@ const nextConfig = {
     ];
   },
   async rewrites() {
-    return [{ source: '/claude-360/', destination: '/claude-360/index.html' }];
+    return [
+      { source: '/claude-360/', destination: '/claude-360/index.html' },
+      { source: '/chatgpt-360/', destination: '/chatgpt-360/index.html' },
+    ];
   },
   async headers() {
     return [
