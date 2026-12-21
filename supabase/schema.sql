@@ -135,3 +135,18 @@ returns void language sql security definer set search_path = public as $$
     pourcent = greatest(vues.pourcent, least(excluded.pourcent, 100));
 $$;
 revoke all on function public.noter_vue(uuid, text, text, integer, boolean) from public, anon, authenticated;
+
+-- ===== v6 : ressources gratuites (pages de capture /gratuit/…) =====
+create table if not exists public.ressources_inscrits (
+  ressource text not null,     -- slug de la ressource
+  email text not null,
+  prenom text,
+  reponse text,                -- réponse à la question de la page
+  cree_le timestamptz not null default now(),
+  envoye_le timestamptz,       -- e-mail avec la ressource parti
+  systeme_le timestamptz,      -- contact ajouté dans Systeme.io
+  primary key (ressource, email)
+);
+create index if not exists ressources_inscrits_date on public.ressources_inscrits(cree_le);
+alter table public.ressources_inscrits enable row level security;
+-- Aucune politique : seul le serveur (clé secrète) lit et écrit cette table.

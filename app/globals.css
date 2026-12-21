@@ -506,3 +506,44 @@ button.lien.danger { color: #C2410C; }
 .annu-cat li em { font-style: normal; font-size: 12px; color: var(--muted); background: var(--fond2); border: 1px solid var(--ligne); padding: 1px 8px; border-radius: 999px; margin-left: 4px; white-space: nowrap; }
 .annu-cat li p + p { font-size: 14px; color: var(--muted); margin-top: 4px; }
 .cours > div { min-width: 0; }
+
+/* Ressources gratuites : page de capture et page de la ressource */
+.capture { max-width: 1040px; margin: 0 auto; padding: 28px 20px 56px; display: grid; gap: 28px; }
+.capture .signature, .ressource .signature { margin: 0 0 18px; color: var(--texte); }
+.capture h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 14px; }
+.capture-accroche { font-size: 18px; line-height: 1.55; margin: 0 0 18px; }
+.capture-texte ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.capture-texte li { position: relative; padding-left: 28px; font-size: 16px; line-height: 1.5; }
+.capture-texte li::before { content: '✓'; position: absolute; left: 0; color: var(--orange); font-weight: 700; }
+.capture-form { display: grid; gap: 18px; }
+.capture-form > label, .capture-form legend { display: block; font-size: 15px; font-weight: 600; }
+.capture-form > label input { width: 100%; padding: 14px 16px; margin: 8px 0 0; border-radius: 12px; border: 1px solid var(--ligne); background: var(--bg); color: var(--texte); font: 16px var(--sans); }
+.capture-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.capture-form legend { padding: 0; margin-bottom: 8px; }
+.capture-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.capture-choix label { position: relative; cursor: pointer; }
+.capture-choix input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+.capture-choix span { display: block; padding: 13px 10px; border: 1px solid var(--ligne); border-radius: 12px; text-align: center; font-size: 15px; font-weight: 500; }
+.capture-choix input:checked + span { border-color: var(--orange); background: color-mix(in srgb, var(--orange) 12%, transparent); font-weight: 600; }
+.capture-choix input:focus-visible + span, .capture-form > label input:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.capture-form .btn.payer, .capture-carte .btn { background: #544AE6; }
+.capture-form .code-ko { margin: 0; }
+.capture-mention { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); text-align: center; }
+.capture-piege { position: absolute; left: -9999px; width: 1px; height: 1px; }
+.capture-ok p { line-height: 1.6; margin: 0 0 12px; overflow-wrap: anywhere; }
+.ressource { max-width: 720px; margin: 0 auto; padding: 28px 20px 72px; }
+.ressource .texte-riche { font-size: 17px; }
+@media (min-width: 860px) {
+  .capture { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 64px; align-items: center; min-height: 100vh; }
+  .capture-carte { padding: 32px; }
+}
+.liste-ressources { list-style: none; margin: 0; padding: 0; }
+.liste-ressources li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 20px; padding: 16px 0; border-top: 1px solid var(--ligne); }
+.liste-ressources li:first-child { border-top: 0; padding-top: 0; }
+.liste-ressources li > div:first-child { display: grid; gap: 3px; overflow-wrap: anywhere; }
+.liste-ressources .coupon-actions { grid-column: 1 / -1; }
+.ressource-nb { font-weight: 700; }
+.ressource-nb small { font-weight: 400; }
+.profils { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+@media (max-width: 560px) { .liste-ressources li { grid-template-columns: 1fr; } }
+.liste-ressources + .encadre, .admin-page > .encadre { margin: 0 0 16px; }

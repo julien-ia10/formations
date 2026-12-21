@@ -126,3 +126,16 @@ ${lignes.map((t) => `<p style="margin:0 0 16px">${echapper(t)}</p>`).join('\n')}
 </body></html>`;
   return { sujet, html, texte: lignes.join('\n\n') };
 }
+
+// Envoi d'une ressource gratuite demandée sur /gratuit/….
+export function mailRessource(opts: { prenom: string; nom: string; lien: string }) {
+  const sujet = `Voici ta ressource : ${opts.nom}`;
+  const avant = [`Salut ${opts.prenom},`, `Comme promis, voici ta ressource : ${opts.nom}.`];
+  const apres = [
+    'Garde ce mail : le lien reste valable, tu pourras y revenir quand tu veux.',
+    'Une question, ou un résultat à me montrer ? Réponds simplement à ce mail.',
+  ];
+  const html = gabarit(avant.map(echapper), { texte: 'Ouvrir ma ressource', lien: opts.lien }, apres);
+  const texte = [...avant, opts.lien, ...apres, 'Julien'].join('\n\n');
+  return { sujet, html, texte };
+}

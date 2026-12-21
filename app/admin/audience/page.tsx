@@ -67,7 +67,7 @@ export default async function Audience({ searchParams }: { searchParams: Promise
                     <td><Link href={`/admin/audience/${encodeURIComponent(c.email)}`} className="lien-contact"><strong>{c.email}</strong></Link>{c.prenom && <small>{c.prenom}</small>}</td>
                     <td className="nowrap">{dateHeure(c.cree_le)}</td>
                     <td>
-                      <span className={`pastille ${estClient(c.email) ? 'client' : ''}`}>{estClient(c.email) ? 'Client' : c.source === 'liste-attente' ? 'Liste d’attente' : 'Commande commencée'}</span>
+                      <span className={`pastille ${estClient(c.email) ? 'client' : ''}`}>{estClient(c.email) ? 'Client' : c.source === 'ressource' ? 'Ressource gratuite' : c.source === 'liste-attente' ? 'Liste d’attente' : 'Commande commencée'}</span>
                     </td>
                     <td>{c.produit ? produit(c.produit)?.nom ?? LISTES[c.produit]?.nom ?? c.produit : '—'}</td>
                     <td className="d nowrap">{depense.has(c.email) ? euros(depense.get(c.email)!) : <span className="muted">—</span>}</td>

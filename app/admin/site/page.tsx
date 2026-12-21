@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { PRODUITS } from '@/lib/catalogue';
+import { RESSOURCES } from '@/lib/ressources';
 import { siteUrl } from '@/lib/env';
 import { EnTete } from '../tuile';
 import { Copier } from '../copier';
@@ -15,6 +16,7 @@ export default function Site() {
       { nom: `Commande · ${p.nom}`, chemin: `/commander/${p.slug}`, acces: 'Public' as const, note: 'Ajoute ?code=XXX pour appliquer un coupon' },
       { nom: `Espace membre · ${p.nom}`, chemin: `/espace/${p.slug}`, acces: 'Acheteurs' as const },
     ]),
+    ...RESSOURCES.map((r) => ({ nom: `Ressource gratuite · ${r.nom}`, chemin: `/gratuit/${r.slug}`, acces: 'Public' as const })),
     { nom: 'Connexion', chemin: '/connexion', acces: 'Public' },
     { nom: 'Conditions de vente', chemin: '/cgv', acces: 'Public' },
     { nom: 'Confidentialité', chemin: '/confidentialite', acces: 'Public' },

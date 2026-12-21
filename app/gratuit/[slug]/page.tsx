@@ -1,0 +1,34 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { questionDe, ressource } from '@/lib/ressources';
+import { Formulaire } from './formulaire';
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const r = ressource((await params).slug);
+  if (!r) return {};
+  return { title: r.nom, description: r.accroche, openGraph: { title: r.nom, description: r.accroche } };
+}
+
+// Page de capture d'une ressource gratuite (lien envoyé en message privé Instagram).
+export default async function Capture({ params }: Props) {
+  const r = ressource((await params).slug);
+  if (!r) notFound();
+  return (
+    <main className="capture">
+      <div className="capture-texte">
+        <p className="signature">
+          <img src="/claude-360/julien.jpg" alt="" width={40} height={40} />
+          Julien Massey
+        </p>
+        <h1>{r.titre} <span className="surligne">{r.titreSurligne}</span></h1>
+        <p className="capture-accroche">{r.accroche}</p>
+        <ul>{r.points.map((p) => <li key={p}>{p}</li>)}</ul>
+      </div>
+      <div className="carte capture-carte">
+        <Formulaire slug={r.slug} question={questionDe(r)} bouton={r.bouton ?? 'Recevoir la ressource'} />
+      </div>
+    </main>
+  );
+}

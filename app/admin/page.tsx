@@ -69,7 +69,7 @@ export default async function VueEnsemble() {
                     <strong>{c.email}</strong>
                     <small>{dateHeure(c.cree_le)}</small>
                   </span>
-                  <span className={`pastille ${c.source === 'achat' ? 'client' : ''}`}>{c.source === 'achat' ? 'Client' : 'Commande commencée'}</span>
+                  <span className={`pastille ${c.source === 'achat' ? 'client' : ''}`}>{c.source === 'achat' ? 'Client' : c.source === 'ressource' ? 'Ressource gratuite' : c.source === 'liste-attente' ? 'Liste d’attente' : 'Commande commencée'}</span>
                 </li>
               ))}
             </ul>
