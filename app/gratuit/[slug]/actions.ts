@@ -1,7 +1,6 @@
 'use server';
-import { after } from 'next/server';
 import { questionDe, ressource } from '@/lib/ressources';
-import { inscrireRessource, versSysteme } from '@/lib/ressources-inscrits';
+import { inscrireRessource } from '@/lib/ressources-inscrits';
 
 export type Etat = { ok: boolean; message?: string; email?: string; prenom?: string; reponse?: string } | null;
 
@@ -26,6 +25,5 @@ export async function demander(_: Etat, form: FormData): Promise<Etat> {
     console.error('Ressource', e);
     return ko('L’e-mail n’est pas parti. Réessaie dans une minute.');
   }
-  after(() => versSysteme({ ressource: r.slug, email, prenom, reponse: q ? reponse : null }));
   return { ok: true, email };
 }

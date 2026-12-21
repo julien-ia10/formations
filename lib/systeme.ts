@@ -1,21 +1,25 @@
 import 'server-only';
 
-// Systeme.io (newsletter) : ajoute le contact et lui pose des tags. L'API n'envoie pas d'e-mails.
+// Systeme.io (newsletter) : ajoute le contact, lui pose des tags et lui fait envoyer sa ressource.
+// L'API n'envoie pas d'e-mails elle-même. Dans Systeme.io, une règle le fait : tag « Ressource demandée » ajouté
+// -> e-mail « Voici ta ressource : {ressource_nom} », dont le bouton pointe vers {ressource_lien}.
+// Une seule règle et un seul e-mail servent donc à toutes les ressources.
 const API = 'https://api.systeme.io/api';
+const TAG_ENVOI = 'Ressource demandée';
 
 export const systemeBranche = () => Boolean(process.env.SYSTEME_API_KEY);
 
 async function appel<T>(chemin: string, methode = 'GET', corps?: unknown): Promise<{ statut: number; donnees: T }> {
   const r = await fetch(API + chemin, {
     method: methode,
-    headers: { 'X-API-Key': process.env.SYSTEME_API_KEY!, accept: 'application/json', ...(corps ? { 'content-type': 'application/json' } : {}) },
+    headers: { 'X-API-Key': process.env.SYSTEME_API_KEY!, accept: 'application/json', ...(corps ? { 'content-type': methode === 'PATCH' ? 'application/merge-patch+json' : 'application/json' } : {}) },
     body: corps ? JSON.stringify(corps) : undefined,
     cache: 'no-store',
     signal: AbortSignal.timeout(10000),
   });
   const texte = await r.text();
-  // 422 = la donnée existe déjà : l'appelant décide quoi faire.
-  if (!r.ok && r.status !== 422) throw new Error(`Systeme.io ${methode} ${chemin.split('?')[0]} ${r.status}`);
+  // 422 = la donnée existe déjà ; 404 au retrait d'un tag = il n'y était pas.
+  if (!r.ok && r.status !== 422 && !(methode === 'DELETE' && r.status === 404)) throw new Error(`Systeme.io ${methode} ${chemin.split('?')[0]} ${r.status}`);
   return { statut: r.status, donnees: (texte ? JSON.parse(texte) : {}) as T };
 }
 
@@ -35,17 +39,36 @@ async function idTag(nom: string): Promise<number> {
   return id;
 }
 
-export async function ajouterASysteme(c: { email: string; prenom?: string | null; tags: string[] }) {
+// Avec `envoi`, Systeme.io envoie aussi la ressource (à chaque demande, même répétée).
+export async function ajouterASysteme(c: { email: string; prenom?: string | null; tags: string[]; envoi?: { nom: string; lien: string } }) {
+  const champs = [
+    ...(c.prenom ? [{ slug: 'first_name', value: c.prenom }] : []),
+    ...(c.envoi ? [{ slug: 'ressource_nom', value: c.envoi.nom }, { slug: 'ressource_lien', value: c.envoi.lien }] : []),
+  ];
   const cree = await appel<{ id?: number }>('/contacts', 'POST', {
     email: c.email,
     locale: 'fr',
-    fields: c.prenom ? [{ slug: 'first_name', value: c.prenom }] : [],
+    fields: champs,
   });
   let id = cree.donnees.id;
   if (!id) {
-    const r = await appel<{ items?: { id: number; email: string }[] }>(`/contacts?limit=10&email=${encodeURIComponent(c.email)}`);
-    id = r.donnees.items?.find((x) => x.email.toLowerCase() === c.email)?.id;
+    const r = await appel<{ items?: { id: number; email: string; unsubscribed?: boolean; bounced?: boolean }[] }>(`/contacts?limit=10&email=${encodeURIComponent(c.email)}`);
+    const connu = r.donnees.items?.find((x) => x.email.toLowerCase() === c.email);
+    // Désinscrit ou adresse en erreur : Systeme.io n'enverrait rien, l'appelant passe par Brevo.
+    if (c.envoi && (connu?.unsubscribed || connu?.bounced)) throw new Error('Systeme.io : contact désinscrit');
+    id = connu?.id;
+    if (id && c.envoi) {
+      const maj = await appel(`/contacts/${id}`, 'PATCH', { fields: champs });
+      if (maj.statut === 422) throw new Error('Systeme.io : contact non mis à jour');
+    }
   }
   if (!id) throw new Error('Systeme.io : contact refusé');
   for (const nom of c.tags) await appel(`/contacts/${id}/tags`, 'POST', { tagId: await idTag(nom) });
+  if (c.envoi) {
+    // La règle se déclenche à l'ajout du tag : on le retire d'abord s'il y est déjà.
+    const tagId = await idTag(TAG_ENVOI);
+    await appel(`/contacts/${id}/tags/${tagId}`, 'DELETE');
+    const pose = await appel(`/contacts/${id}/tags`, 'POST', { tagId });
+    if (pose.statut === 422) throw new Error('Systeme.io : tag d’envoi refusé');
+  }
 }

@@ -17,7 +17,7 @@ export type InscritRessource = {
   systeme_le: string | null;
 };
 
-// Enregistre la personne puis lui envoie la ressource. Lève une erreur si l'e-mail n'est pas parti.
+// Enregistre la personne puis lui envoie la ressource : par Systeme.io, sinon par Brevo en secours. Lève une erreur si l'e-mail n'est pas parti.
 export async function inscrireRessource(r: Ressource, prenom: string, email: string, reponse: string | null) {
   if (APERCU) return;
   const sb = supabaseAdmin();
@@ -37,17 +37,20 @@ export async function inscrireRessource(r: Ressource, prenom: string, email: str
   // Double clic : pas deux e-mails dans la même minute.
   if (avant?.envoye_le && Date.now() - new Date(avant.envoye_le).getTime() < 60000) return;
 
-  const m = mailRessource({ prenom, nom: r.nom, lien: lienRessource(r.slug) });
-  await envoyerMail({ a: email, nom: prenom, sujet: m.sujet, html: m.html, texte: m.texte });
+  const lien = lienRessource(r.slug);
+  if (!(await versSysteme({ ressource: r.slug, email, prenom, reponse }, { nom: r.nom, lien }))) {
+    const m = mailRessource({ prenom, nom: r.nom, lien });
+    await envoyerMail({ a: email, nom: prenom, sujet: m.sujet, html: m.html, texte: m.texte });
+  }
   await sb.from('ressources_inscrits').update({ envoye_le: new Date().toISOString() }).eq('ressource', r.slug).eq('email', email);
 }
 
-// Newsletter : contact + tags dans Systeme.io. En cas d'échec, la personne reste « à envoyer » dans l'admin.
-export async function versSysteme(i: Pick<InscritRessource, 'ressource' | 'email' | 'prenom' | 'reponse'>): Promise<boolean> {
+// Newsletter : contact + tags dans Systeme.io, et envoi de la ressource si `envoi` est donné. En cas d'échec, la personne reste « à envoyer » dans l'admin.
+export async function versSysteme(i: Pick<InscritRessource, 'ressource' | 'email' | 'prenom' | 'reponse'>, envoi?: { nom: string; lien: string }): Promise<boolean> {
   if (APERCU || !systemeBranche()) return false;
   const nom = ressource(i.ressource)?.nom ?? i.ressource;
   try {
-    await ajouterASysteme({ email: i.email, prenom: i.prenom, tags: [`Ressource : ${nom}`, ...(i.reponse ? [`Profil : ${i.reponse}`] : [])] });
+    await ajouterASysteme({ email: i.email, prenom: i.prenom, tags: [`Ressource : ${nom}`, ...(i.reponse ? [`Profil : ${i.reponse}`] : [])], envoi });
   } catch (e) {
     console.error('Systeme.io', e);
     return false;
