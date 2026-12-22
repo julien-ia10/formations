@@ -1,4 +1,5 @@
 import { antiComplaisance } from '@/content/ressources/anti-complaisance';
+import { deepseekSuperagent } from '@/content/ressources/deepseek-superagent';
 
 // Ressources gratuites (lead magnets). Une ressource = un fichier dans content/ressources + une ligne dans RESSOURCES.
 // Tout le reste suit : page de capture (/gratuit/slug), e-mail, page de la ressource, admin, tag Systeme.io.
@@ -9,11 +10,16 @@ export type Ressource = {
   titre: string; // début du titre de la page de capture
   titreSurligne: string; // fin du titre, surlignée
   accroche: string;
-  points: string[]; // ce que la personne reçoit (3 maximum)
+  pointsTitre?: string; // petit titre au-dessus de la liste
+  points: string[]; // ce que la personne reçoit (6 maximum)
   bouton?: string;
+  miniature?: { src: string; alt: string }; // image 16:9 de la page de capture (miniature de la vidéo)
+  videos?: Video[]; // lecteurs en haut de la page de la ressource, dans l'ordre
+  pdf?: string; // fichier dans public/, généré par scripts/pdf-ressource.mjs
   question?: Question | null; // null = pas de question ; absent = question habituelle
   contenu: string; // HTML de la ressource (un <pre><code> = un bloc avec bouton « Copier »)
 };
+export type Video = { type: 'loom' | 'youtube'; id: string; titre: string };
 export type Question = { texte: string; choix: string[] };
 
 export const QUESTION: Question = {
@@ -22,7 +28,7 @@ export const QUESTION: Question = {
 };
 
 // La plus récente en premier.
-export const RESSOURCES: Ressource[] = [antiComplaisance];
+export const RESSOURCES: Ressource[] = [deepseekSuperagent, antiComplaisance];
 
 export const ressource = (slug: string) => RESSOURCES.find((r) => r.slug === slug);
 export const questionDe = (r: Ressource) => (r.question === undefined ? QUESTION : r.question);

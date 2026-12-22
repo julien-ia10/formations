@@ -37,11 +37,12 @@ export function Formulaire({ slug, question, bouton }: { slug: string; question:
           </div>
         </fieldset>
       )}
+      <label className="capture-accord">
+        <input type="checkbox" name="accord" value="oui" required defaultChecked={etat?.accord} />
+        <span>J’accepte de recevoir la ressource offerte et les mails de newsletter de valeur de Julien. Désinscription en un clic. <a href="/confidentialite" target="_blank">Confidentialité</a></span>
+      </label>
       {etat && !etat.ok && <p className="code-ko" role="alert">{etat.message}</p>}
       <button className="btn payer" disabled={enCours}>{enCours ? 'Envoi en cours…' : bouton}</button>
-      <p className="capture-mention">
-        Tu recevras aussi ma newsletter sur l’IA. Tu te désinscris en un clic. <a href="/confidentialite" target="_blank">Confidentialité</a>
-      </p>
     </form>
   );
 }

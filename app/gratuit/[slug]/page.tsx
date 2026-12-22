@@ -8,7 +8,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const r = ressource((await params).slug);
   if (!r) return {};
-  return { title: r.nom, description: r.accroche, openGraph: { title: r.nom, description: r.accroche } };
+  return { title: r.nom, description: r.accroche, openGraph: { title: r.nom, description: r.accroche, images: r.miniature ? [r.miniature.src] : undefined } };
 }
 
 // Page de capture d'une ressource gratuite (lien envoyé en message privé Instagram).
@@ -24,6 +24,8 @@ export default async function Capture({ params }: Props) {
         </p>
         <h1>{r.titre} <span className="surligne">{r.titreSurligne}</span></h1>
         <p className="capture-accroche">{r.accroche}</p>
+        {r.miniature && <img className="capture-miniature" src={r.miniature.src} alt={r.miniature.alt} width={1280} height={720} />}
+        {r.pointsTitre && <h2>{r.pointsTitre}</h2>}
         <ul>{r.points.map((p) => <li key={p}>{p}</li>)}</ul>
       </div>
       <div className="carte capture-carte">

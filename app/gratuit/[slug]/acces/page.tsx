@@ -1,7 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
 import { ressource } from '@/lib/ressources';
 import { cleValable } from '@/lib/lien-ressource';
-import { nettoyerHtml } from '@/lib/contenu';
+import { nettoyerHtml, slugifier } from '@/lib/contenu';
 import { TexteRiche } from '@/app/espace/[produit]/[lecon]/texte-riche';
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ cle?: string | string[] }> };
@@ -10,11 +10,28 @@ export async function generateMetadata({ params }: Props) {
   return { title: ressource((await params).slug)?.nom };
 }
 
+const LECTEURS = {
+  loom: { lecteur: 'https://www.loom.com/embed/', page: 'https://www.loom.com/share/' },
+  youtube: { lecteur: 'https://www.youtube-nocookie.com/embed/', page: 'https://youtu.be/' },
+};
+
+// Donne une ancre à chaque grand titre, pour le sommaire.
+function avecSommaire(contenu: string) {
+  const titres: { id: string; texte: string }[] = [];
+  const html = contenu.replace(/<h2>([^<]*)<\/h2>/g, (_, texte: string) => {
+    const id = slugifier(texte);
+    titres.push({ id, texte });
+    return `<h2 id="${id}">${texte}</h2>`;
+  });
+  return { html, titres };
+}
+
 // La ressource elle-même, ouverte depuis l'e-mail.
 export default async function Acces({ params, searchParams }: Props) {
   const r = ressource((await params).slug);
   if (!r) notFound();
   if (!cleValable(r.slug, String((await searchParams).cle ?? ''))) redirect(`/gratuit/${r.slug}`);
+  const { html, titres } = avecSommaire(nettoyerHtml(r.contenu));
   return (
     <main className="ressource">
       <p className="signature">
@@ -22,7 +39,21 @@ export default async function Acces({ params, searchParams }: Props) {
         Julien Massey
       </p>
       <h1>{r.nom}</h1>
-      <TexteRiche html={nettoyerHtml(r.contenu)} />
+      {r.pdf && <a className="ressource-pdf" href={r.pdf} download>Télécharger le guide en PDF</a>}
+      {r.videos?.map((v) => (
+        <section key={v.id} className="ressource-video">
+          <h2>{v.titre}</h2>
+          <iframe src={LECTEURS[v.type].lecteur + v.id} title={v.titre} loading="lazy" allow="fullscreen; picture-in-picture; encrypted-media" allowFullScreen />
+          <a href={LECTEURS[v.type].page + v.id}>{LECTEURS[v.type].page + v.id}</a>
+        </section>
+      ))}
+      {titres.length > 3 && (
+        <nav className="ressource-sommaire" aria-label="Sommaire">
+          <strong>Le guide</strong>
+          <ul>{titres.map((t) => <li key={t.id}><a href={`#${t.id}`}>{t.texte}</a></li>)}</ul>
+        </nav>
+      )}
+      <TexteRiche html={html} />
     </main>
   );
 }

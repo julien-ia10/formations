@@ -528,11 +528,53 @@ button.lien.danger { color: #C2410C; }
 .capture-choix input:focus-visible + span, .capture-form > label input:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 .capture-form .btn.payer, .capture-carte .btn { background: #544AE6; }
 .capture-form .code-ko { margin: 0; }
-.capture-mention { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); text-align: center; }
+.capture-accord { display: flex !important; gap: 10px; align-items: flex-start; font-weight: 400 !important; cursor: pointer; }
+.capture-form .capture-accord input { flex: none; width: 17px; height: 17px; margin: 1px 0 0; padding: 0; accent-color: #544AE6; cursor: pointer; }
+.capture-accord span { font-size: 13px; line-height: 1.5; color: var(--muted); }
+.capture-accord a { color: inherit; }
+.capture-texte h2 { font-size: 17px; margin: 0 0 12px; }
+.capture-miniature { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; border: 1px solid var(--ligne); margin: 0 0 22px; }
 .capture-piege { position: absolute; left: -9999px; width: 1px; height: 1px; }
 .capture-ok p { line-height: 1.6; margin: 0 0 12px; overflow-wrap: anywhere; }
 .ressource { max-width: 720px; margin: 0 auto; padding: 28px 20px 72px; }
 .ressource .texte-riche { font-size: 17px; }
+.ressource .texte-riche h2 { font-size: 25px; line-height: 1.25; margin: 48px 0 14px; scroll-margin-top: 16px; }
+.ressource .texte-riche blockquote { padding: 14px 18px; border-left-color: #544AE6; border-radius: 0 12px 12px 0; background: var(--fond2); color: var(--texte); }
+.ressource .texte-riche blockquote p { margin: 0; }
+.ressource-pdf { display: inline-block; margin: 8px 0 30px; padding: 11px 18px; border: 1px solid var(--ligne); border-radius: 12px; font-weight: 600; font-size: 15px; color: var(--texte); text-decoration: none; }
+.ressource-pdf:hover { border-color: #544AE6; }
+.ressource-video { margin: 0 0 28px; }
+.ressource-video h2 { font-size: 19px; line-height: 1.35; margin: 0 0 12px; }
+.ressource-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 14px; background: #14141C; }
+.ressource-video > a { display: none; }
+.ressource-sommaire { margin: 0 0 28px; padding: 18px 20px; border: 1px solid var(--ligne); border-radius: 14px; }
+.ressource-sommaire ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.ressource-sommaire a { display: block; padding: 6px 0; color: var(--texte); text-decoration: none; font-size: 16px; }
+.ressource-sommaire a:hover { color: var(--orange); }
+.texte-riche table { width: 100%; border-collapse: collapse; margin: 6px 0 18px; font-size: 15.5px; line-height: 1.5; }
+.texte-riche th, .texte-riche td { text-align: left; vertical-align: top; padding: 12px 14px 12px 0; border-bottom: 1px solid var(--ligne); overflow-wrap: anywhere; }
+.texte-riche th { font-size: 13px; color: var(--muted); }
+.texte-riche td:first-child { width: 34%; font-weight: 600; }
+@media (max-width: 560px) {
+  .texte-riche thead { display: none; }
+  .texte-riche tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--ligne); }
+  .texte-riche td, .texte-riche td:first-child { display: block; width: auto; padding: 2px 0; border: 0; }
+}
+/* PDF d'une ressource (scripts/pdf-ressource.mjs) */
+@media print {
+  .ressource { max-width: none; padding: 0; }
+  .ressource-pdf, .ressource-video iframe, .ressource-sommaire, .ressource .copier-code { display: none; }
+  .ressource-video { margin: 0 0 10px; }
+  .ressource-video h2 { font-size: 14px; margin: 0; }
+  .ressource-video > a { display: inline; color: #544AE6; font-size: 14px; }
+  .ressource .texte-riche { font-size: 13.5px; line-height: 1.5; }
+  .ressource .texte-riche h2 { font-size: 19px; margin-top: 24px; }
+  .ressource .texte-riche table { font-size: 12.5px; }
+  .ressource .texte-riche td, .ressource .texte-riche th { padding: 8px 12px 8px 0; }
+  .ressource .bloc-code pre { max-height: none; overflow: visible; padding: 14px 16px; background: #F4F4FA; color: #14141C; font-size: 11.5px; }
+  .ressource h2, .ressource h3 { break-after: avoid; }
+  .ressource tr, .ressource li, .ressource blockquote { break-inside: avoid; }
+}
 @media (min-width: 860px) {
   .capture { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 64px; align-items: center; min-height: 100vh; }
   .capture-carte { padding: 32px; }
