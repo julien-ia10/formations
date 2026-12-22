@@ -33,12 +33,13 @@ export default async function Acces({ params, searchParams }: Props) {
   if (!cleValable(r.slug, String((await searchParams).cle ?? ''))) redirect(`/gratuit/${r.slug}`);
   const { html, titres } = avecSommaire(nettoyerHtml(r.contenu));
   return (
-    <main className="ressource">
+    <main className={r.vitrine ? 'ressource nuit' : 'ressource'}>
       <p className="signature">
         <img src="/claude-360/julien.jpg" alt="" width={40} height={40} />
         Julien Massey
       </p>
       <h1>{r.nom}</h1>
+      {r.fichier && <a className="btn ressource-fichier" href={r.fichier.src} download>{r.fichier.texte}</a>}
       {r.pdf && <a className="ressource-pdf" href={r.pdf} download>Télécharger le guide en PDF</a>}
       {r.videos?.map((v) => (
         <section key={v.id} className="ressource-video">

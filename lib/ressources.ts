@@ -1,4 +1,5 @@
 import { antiComplaisance } from '@/content/ressources/anti-complaisance';
+import { kitOpus56 } from '@/content/ressources/kit-opus-5-6';
 import { deepseekSuperagent } from '@/content/ressources/deepseek-superagent';
 
 // Ressources gratuites (lead magnets). Une ressource = un fichier dans content/ressources + une ligne dans RESSOURCES.
@@ -16,8 +17,22 @@ export type Ressource = {
   miniature?: { src: string; alt: string; legende?: string }; // image 16:9 de la page de capture (miniature de la vidéo)
   videos?: Video[]; // lecteurs en haut de la page de la ressource, dans l'ordre
   pdf?: string; // fichier dans public/, généré par scripts/pdf-ressource.mjs
+  fichier?: { src: string; texte: string }; // fichier à télécharger en haut de la page de la ressource
+  vitrine?: Vitrine; // page de capture sombre aux couleurs de Claude, qui montre le contenu du kit
   question?: Question | null; // null = pas de question ; absent = question habituelle
   contenu: string; // HTML de la ressource (un <pre><code> = un bloc avec bouton « Copier »)
+};
+export type Vitrine = {
+  logo: string;
+  scenesTitre: string;
+  scenesTexte: string;
+  scenes: { nom: string; image: string; alt: string; texte: string; mesure: string }[];
+  stylesTitre: string;
+  stylesTexte: string;
+  styles: { nom: string; video: string; affiche: string; texte: string }[];
+  plusTitre: string;
+  plus: { nom: string; texte: string }[];
+  mention: string;
 };
 export type Video = { type: 'loom' | 'youtube'; id: string; titre: string };
 export type Question = { texte: string; choix: string[] };
@@ -28,7 +43,7 @@ export const QUESTION: Question = {
 };
 
 // La plus récente en premier.
-export const RESSOURCES: Ressource[] = [deepseekSuperagent, antiComplaisance];
+export const RESSOURCES: Ressource[] = [kitOpus56, deepseekSuperagent, antiComplaisance];
 
 export const ressource = (slug: string) => RESSOURCES.find((r) => r.slug === slug);
 export const questionDe = (r: Ressource) => (r.question === undefined ? QUESTION : r.question);
