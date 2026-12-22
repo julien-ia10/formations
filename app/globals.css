@@ -658,3 +658,4 @@ html:has(.vitrine) { scroll-behavior: smooth; }
   .vitrine .capture-carte { padding: 32px; }
 }
 .vitrine p, .vitrine dd, .vitrine h2 { text-wrap: pretty; }
+.nuit .bloc-code pre { background: #1F1E1C; color: #FAF9F5; }
