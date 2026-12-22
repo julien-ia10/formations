@@ -13,7 +13,7 @@ export type Ressource = {
   pointsTitre?: string; // petit titre au-dessus de la liste
   points: string[]; // ce que la personne reçoit (6 maximum)
   bouton?: string;
-  miniature?: { src: string; alt: string }; // image 16:9 de la page de capture (miniature de la vidéo)
+  miniature?: { src: string; alt: string; legende?: string }; // image 16:9 de la page de capture (miniature de la vidéo)
   videos?: Video[]; // lecteurs en haut de la page de la ressource, dans l'ordre
   pdf?: string; // fichier dans public/, généré par scripts/pdf-ressource.mjs
   question?: Question | null; // null = pas de question ; absent = question habituelle

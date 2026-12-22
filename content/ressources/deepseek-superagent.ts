@@ -60,7 +60,7 @@ export const deepseekSuperagent: Ressource = {
     'Le guide complet en PDF',
   ],
   bouton: 'Recevoir le guide',
-  miniature: { src: 'https://i.ytimg.com/vi/MyqW_SqbjKc/maxresdefault.jpg', alt: 'Miniature de la vidéo YouTube de Julien sur DeepSeek' },
+  miniature: { src: 'https://i.ytimg.com/vi/MyqW_SqbjKc/maxresdefault.jpg', alt: 'Miniature de la vidéo YouTube de Julien sur DeepSeek', legende: 'Ma vidéo YouTube sur DeepSeek, vue plus de 100 000 fois' },
   pdf: '/ressources/guide-deepseek-superagent.pdf',
   videos: [
     { type: 'loom', id: '471bb4d8709448809ab1589033c76f5e', titre: 'Le tutoriel : installer Superagent et DeepSeek Harness' },

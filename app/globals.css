@@ -533,7 +533,9 @@ button.lien.danger { color: #C2410C; }
 .capture-accord span { font-size: 13px; line-height: 1.5; color: var(--muted); }
 .capture-accord a { color: inherit; }
 .capture-texte h2 { font-size: 17px; margin: 0 0 12px; }
-.capture-miniature { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; border: 1px solid var(--ligne); margin: 0 0 22px; }
+.capture-miniature { margin: 0 0 22px; }
+.capture-miniature img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; border: 1px solid var(--ligne); }
+.capture-miniature figcaption { margin-top: 8px; font-size: 14px; color: var(--muted); }
 .capture-piege { position: absolute; left: -9999px; width: 1px; height: 1px; }
 .capture-ok p { line-height: 1.6; margin: 0 0 12px; overflow-wrap: anywhere; }
 .ressource { max-width: 720px; margin: 0 auto; padding: 28px 20px 72px; }
