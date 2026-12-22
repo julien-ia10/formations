@@ -50,14 +50,18 @@ export async function ajouterASysteme(c: { email: string; prenom?: string | null
     locale: 'fr',
     fields: champs,
   });
+  const nouveau = Boolean(cree.donnees.id);
   let id = cree.donnees.id;
   if (!id) {
-    const r = await appel<{ items?: { id: number; email: string; unsubscribed?: boolean; bounced?: boolean }[] }>(`/contacts?limit=10&email=${encodeURIComponent(c.email)}`);
-    const connu = r.donnees.items?.find((x) => x.email.toLowerCase() === c.email);
-    // Désinscrit ou adresse en erreur : Systeme.io n'enverrait rien, l'appelant passe par Brevo.
-    if (c.envoi && (connu?.unsubscribed || connu?.bounced)) throw new Error('Systeme.io : contact désinscrit');
-    id = connu?.id;
-    if (id && c.envoi) {
+    const r = await appel<{ items?: { id: number; email: string }[] }>(`/contacts?limit=10&email=${encodeURIComponent(c.email)}`);
+    id = r.donnees.items?.find((x) => x.email.toLowerCase() === c.email)?.id;
+  }
+  if (id && c.envoi) {
+    // Désinscrit ou adresse en erreur : Systeme.io accepte le tag mais n'envoie rien. L'appelant passe alors par Brevo.
+    const { donnees: fiche } = await appel<{ unsubscribed?: boolean; bounced?: boolean }>(`/contacts/${id}`);
+    console.log('Systeme.io, diagnostic', JSON.stringify({ statut: cree.statut, nouveau, cles: Object.keys(fiche), unsubscribed: fiche.unsubscribed, bounced: fiche.bounced }));
+    if (fiche.unsubscribed || fiche.bounced) throw new Error('Systeme.io : contact désinscrit');
+    if (!nouveau) {
       const maj = await appel(`/contacts/${id}`, 'PATCH', { fields: champs });
       if (maj.statut === 422) throw new Error('Systeme.io : contact non mis à jour');
     }

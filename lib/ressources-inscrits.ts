@@ -17,22 +17,34 @@ export type InscritRessource = {
   systeme_le: string | null;
 };
 
-// Enregistre la personne puis lui envoie la ressource : par Systeme.io, sinon par Brevo en secours. Lève une erreur si l'e-mail n'est pas parti.
+// Supabase sert au suivi dans l'admin. S'il est en panne ou trop lent, on le note dans les journaux et l'inscription continue.
+async function suivi<T>(etape: string, requete: (sb: ReturnType<typeof supabaseAdmin>, delai: AbortSignal) => PromiseLike<{ data: T; error: unknown }>): Promise<T | null> {
+  try {
+    const { data, error } = await requete(supabaseAdmin(), AbortSignal.timeout(4000));
+    if (!error) return data;
+    console.error(`Ressource (${etape})`, error);
+  } catch (e) {
+    console.error(`Ressource (${etape})`, e);
+  }
+  return null;
+}
+
+// Garde l'adresse puis envoie la ressource. L'adresse reste dans Systeme.io et dans l'audience de l'admin (Supabase) :
+// l'un des deux suffit. Si Systeme.io échoue, l'e-mail part par Brevo, qui garde l'envoi dans son historique.
+// Lève une erreur si l'e-mail n'est pas parti.
 export async function inscrireRessource(r: Ressource, prenom: string, email: string, reponse: string | null) {
   if (APERCU) return;
-  const sb = supabaseAdmin();
   const maintenant = new Date().toISOString();
 
   // Audience de l'admin : un contact déjà connu garde sa source d'origine.
-  const audience = await sb
-    .from('contacts')
-    .upsert({ email, prenom, source: 'ressource', produit: r.slug, vu_le: maintenant }, { onConflict: 'email', ignoreDuplicates: true });
-  if (audience.error) console.error('Ressource (contacts)', audience.error);
-
-  const { data: avant } = await sb.from('ressources_inscrits').select('envoye_le').eq('ressource', r.slug).eq('email', email).maybeSingle();
-  const { error } = await sb.from('ressources_inscrits').upsert({ ressource: r.slug, email, prenom, reponse }, { onConflict: 'ressource,email' });
-  if (error) console.error('Ressource (inscrits)', error);
-  if (error && audience.error) throw new Error('Inscription impossible');
+  const [, avant] = await Promise.all([
+    suivi('contacts', (sb, delai) => sb
+      .from('contacts')
+      .upsert({ email, prenom, source: 'ressource', produit: r.slug, vu_le: maintenant }, { onConflict: 'email', ignoreDuplicates: true })
+      .abortSignal(delai)),
+    suivi('inscrits, lecture', (sb, delai) => sb.from('ressources_inscrits').select('envoye_le').eq('ressource', r.slug).eq('email', email).abortSignal(delai).maybeSingle()),
+  ]);
+  await suivi('inscrits', (sb, delai) => sb.from('ressources_inscrits').upsert({ ressource: r.slug, email, prenom, reponse }, { onConflict: 'ressource,email' }).abortSignal(delai));
 
   // Double clic : pas deux e-mails dans la même minute.
   if (avant?.envoye_le && Date.now() - new Date(avant.envoye_le).getTime() < 60000) return;
@@ -42,7 +54,7 @@ export async function inscrireRessource(r: Ressource, prenom: string, email: str
     const m = mailRessource({ prenom, nom: r.nom, lien });
     await envoyerMail({ a: email, nom: prenom, sujet: m.sujet, html: m.html, texte: m.texte });
   }
-  await sb.from('ressources_inscrits').update({ envoye_le: new Date().toISOString() }).eq('ressource', r.slug).eq('email', email);
+  await suivi('envoi', (sb, delai) => sb.from('ressources_inscrits').update({ envoye_le: new Date().toISOString() }).eq('ressource', r.slug).eq('email', email).abortSignal(delai));
 }
 
 // Newsletter : contact + tags dans Systeme.io, et envoi de la ressource si `envoi` est donné. En cas d'échec, la personne reste « à envoyer » dans l'admin.
@@ -55,7 +67,7 @@ export async function versSysteme(i: Pick<InscritRessource, 'ressource' | 'email
     console.error('Systeme.io', e);
     return false;
   }
-  await supabaseAdmin().from('ressources_inscrits').update({ systeme_le: new Date().toISOString() }).eq('ressource', i.ressource).eq('email', i.email);
+  await suivi('Systeme.io', (sb, delai) => sb.from('ressources_inscrits').update({ systeme_le: new Date().toISOString() }).eq('ressource', i.ressource).eq('email', i.email).abortSignal(delai));
   return true;
 }
 
