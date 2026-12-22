@@ -6,6 +6,7 @@ import { checkRateLimit } from '@vercel/firewall';
 // « ressources », 20 passages par clé. Les deux limites s'en servent avec un poids différent :
 // - par connexion : 1 passage par demande, donc 20 demandes, car une même IP peut servir à beaucoup de monde (4G, bureau) ;
 // - par boîte mail : 5 passages par demande, donc 4 demandes.
+// Dans la règle, la clé de comptage doit être « header:x-vercel-rate-limit-key ». Avec « ip », tous les visiteurs partageraient un seul compteur.
 const REGLE = 'ressources';
 const POIDS_EMAIL = 5;
 export type Limite = 'connexion' | 'email' | null;
