@@ -1,6 +1,7 @@
 'use server';
 import { questionDe, ressource } from '@/lib/ressources';
 import { inscrireRessource } from '@/lib/ressources-inscrits';
+import { limiteAtteinte } from '@/lib/limite-envois';
 
 export type Etat = { ok: boolean; message?: string; email?: string; prenom?: string; reponse?: string; accord?: boolean } | null;
 
@@ -21,6 +22,10 @@ export async function demander(_: Etat, form: FormData): Promise<Etat> {
   if (q && !q.choix.includes(reponse)) return ko('Choisis une réponse à la question.');
 
   if (!accord) return ko('Coche la case « J’accepte » pour recevoir la ressource.');
+
+  const limite = await limiteAtteinte(email);
+  if (limite === 'connexion') return ko('Trop de demandes depuis ta connexion. Réessaie dans 10 minutes.');
+  if (limite === 'email') return ko('La ressource est déjà partie à cette adresse. Regarde dans les spams et dans l’onglet Promotions, ou réessaie dans 10 minutes.');
 
   try {
     await inscrireRessource(r, prenom, email, q ? reponse : null);

@@ -59,7 +59,6 @@ export async function ajouterASysteme(c: { email: string; prenom?: string | null
   if (id && c.envoi) {
     // Désinscrit ou adresse en erreur : Systeme.io accepte le tag mais n'envoie rien. L'appelant passe alors par Brevo.
     const { donnees: fiche } = await appel<{ unsubscribed?: boolean; bounced?: boolean }>(`/contacts/${id}`);
-    console.log('Systeme.io, diagnostic', JSON.stringify({ statut: cree.statut, nouveau, cles: Object.keys(fiche), unsubscribed: fiche.unsubscribed, bounced: fiche.bounced }));
     if (fiche.unsubscribed || fiche.bounced) throw new Error('Systeme.io : contact désinscrit');
     if (!nouveau) {
       const maj = await appel(`/contacts/${id}`, 'PATCH', { fields: champs });
