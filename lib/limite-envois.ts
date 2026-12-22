@@ -1,6 +1,7 @@
 import 'server-only';
 import { headers } from 'next/headers';
 import { checkRateLimit } from '@vercel/firewall';
+import { cleEmail } from '@/lib/cle-email';
 
 // Limites d'envoi, comptées par le pare-feu Vercel sur 10 minutes. L'offre Vercel actuelle n'autorise qu'une règle :
 // « ressources », 20 passages par clé. Les deux limites s'en servent avec un poids différent :
@@ -19,14 +20,6 @@ function cleIp(ip: string) {
   const b = fin ? fin.split(':') : [];
   const tout = fin === undefined ? a : [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b];
   return tout.slice(0, 4).map((g) => g.toLowerCase().replace(/^0+(?=.)/, '')).join(':');
-}
-
-// nom+test@gmail.com et n.o.m@gmail.com arrivent dans la même boîte que nom@gmail.com.
-function cleEmail(email: string) {
-  const at = email.lastIndexOf('@');
-  const domaine = email.slice(at + 1);
-  const nom = email.slice(0, at).split('+')[0];
-  return `${/^(gmail|googlemail)\.com$/.test(domaine) ? nom.replaceAll('.', '') : nom}@${domaine}`;
 }
 
 // Si le compteur ne répond pas, on laisse passer : mieux vaut un e-mail de trop qu'un inscrit perdu.

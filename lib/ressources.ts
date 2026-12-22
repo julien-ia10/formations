@@ -19,6 +19,7 @@ export type Ressource = {
   pdf?: string; // fichier dans public/, généré par scripts/pdf-ressource.mjs
   fichier?: { src: string; texte: string }; // fichier à télécharger en haut de la page de la ressource
   vitrine?: Vitrine; // page de capture sombre aux couleurs de Claude, qui montre le contenu du kit
+  alertes?: number; // prévenir Julien par mail pour les N premières personnes
   question?: Question | null; // null = pas de question ; absent = question habituelle
   contenu: string; // HTML de la ressource (un <pre><code> = un bloc avec bouton « Copier »)
 };

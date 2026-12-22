@@ -139,3 +139,13 @@ export function mailRessource(opts: { prenom: string; nom: string; lien: string 
   const texte = [...avant, opts.lien, ...apres, 'Julien'].join('\n\n');
   return { sujet, html, texte };
 }
+
+// Mail interne à Julien : une des premières personnes vient de recevoir une ressource.
+export function mailAlerteInscrit(opts: { ressource: string; prenom: string; email: string; reponse: string | null; rang: number; sur: number }) {
+  const sujet = `Inscrit ${opts.rang} sur ${opts.sur} : ${opts.prenom} a demandé le ${opts.ressource}`;
+  const avant = [`${opts.prenom} (${opts.email}) vient de s’inscrire. Le mail avec le lien est parti.`, ...(opts.reponse ? [`Profil : ${opts.reponse}`] : [])];
+  const apres = [opts.rang >= opts.sur ? 'C’était la dernière alerte.' : `Tu seras prévenu jusqu’à la ${opts.sur}e personne.`];
+  const lien = 'https://systeme.io/dashboard/contacts';
+  const html = gabarit(avant.map(echapper), { texte: 'Voir mes contacts', lien }, apres);
+  return { sujet, html, texte: [...avant, lien, ...apres].join('\n\n') };
+}

@@ -15,6 +15,7 @@ export const kitOpus56: Ressource = {
     '3 skills pour Claude Code',
   ],
   bouton: 'Recevoir le kit',
+  alertes: 5,
   fichier: { src: `${DOSSIER}/kit-opus-5-6.zip`, texte: 'Télécharger le kit complet' },
   vitrine: {
     logo: `${DOSSIER}/claude.svg`,

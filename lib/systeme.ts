@@ -39,8 +39,11 @@ async function idTag(nom: string): Promise<number> {
   return id;
 }
 
+type Fiche = { unsubscribed?: boolean; bounced?: boolean; tags?: { id: number; name: string }[] };
+
 // Avec `envoi`, Systeme.io envoie aussi la ressource (à chaque demande, même répétée).
-export async function ajouterASysteme(c: { email: string; prenom?: string | null; tags: string[]; envoi?: { nom: string; lien: string } }) {
+// `envoye` : Systeme.io se charge de l'e-mail. `deja` : le contact avait déjà le premier tag de `tags`.
+export async function ajouterASysteme(c: { email: string; prenom?: string | null; tags: string[]; envoi?: { nom: string; lien: string } }): Promise<{ envoye: boolean; deja: boolean }> {
   const champs = [
     ...(c.prenom ? [{ slug: 'first_name', value: c.prenom }] : []),
     ...(c.envoi ? [{ slug: 'ressource_nom', value: c.envoi.nom }, { slug: 'ressource_lien', value: c.envoi.lien }] : []),
@@ -50,28 +53,34 @@ export async function ajouterASysteme(c: { email: string; prenom?: string | null
     locale: 'fr',
     fields: champs,
   });
-  const nouveau = Boolean(cree.donnees.id);
   let id = cree.donnees.id;
+  let fiche: Fiche = {};
   if (!id) {
     const r = await appel<{ items?: { id: number; email: string }[] }>(`/contacts?limit=10&email=${encodeURIComponent(c.email)}`);
     id = r.donnees.items?.find((x) => x.email.toLowerCase() === c.email)?.id;
+    if (!id) throw new Error('Systeme.io : contact refusé');
+    // La liste ne dit pas si le contact est désinscrit : seule sa fiche le dit.
+    fiche = (await appel<Fiche>(`/contacts/${id}`)).donnees;
   }
-  if (id && c.envoi) {
-    // Désinscrit ou adresse en erreur : Systeme.io accepte le tag mais n'envoie rien. L'appelant passe alors par Brevo.
-    const { donnees: fiche } = await appel<{ unsubscribed?: boolean; bounced?: boolean }>(`/contacts/${id}`);
-    if (fiche.unsubscribed || fiche.bounced) throw new Error('Systeme.io : contact désinscrit');
-    if (!nouveau) {
-      const maj = await appel(`/contacts/${id}`, 'PATCH', { fields: champs });
-      if (maj.statut === 422) throw new Error('Systeme.io : contact non mis à jour');
-    }
-  }
-  if (!id) throw new Error('Systeme.io : contact refusé');
+  const deja = Boolean(fiche.tags?.some((t) => t.name === c.tags[0]));
   for (const nom of c.tags) await appel(`/contacts/${id}/tags`, 'POST', { tagId: await idTag(nom) });
-  if (c.envoi) {
-    // La règle se déclenche à l'ajout du tag : on le retire d'abord s'il y est déjà.
-    const tagId = await idTag(TAG_ENVOI);
-    await appel(`/contacts/${id}/tags/${tagId}`, 'DELETE');
-    const pose = await appel(`/contacts/${id}/tags`, 'POST', { tagId });
-    if (pose.statut === 422) throw new Error('Systeme.io : tag d’envoi refusé');
+  // Désinscrit ou adresse en erreur : Systeme.io accepterait le tag d'envoi mais n'enverrait rien. L'appelant passe par Brevo.
+  if (!c.envoi || fiche.unsubscribed || fiche.bounced) return { envoye: false, deja };
+
+  if (!cree.donnees.id) {
+    const maj = await appel(`/contacts/${id}`, 'PATCH', { fields: champs });
+    if (maj.statut === 422) throw new Error('Systeme.io : contact non mis à jour');
   }
+  // La règle se déclenche à l'ajout du tag : on le retire d'abord s'il y est déjà.
+  const tagId = await idTag(TAG_ENVOI);
+  await appel(`/contacts/${id}/tags/${tagId}`, 'DELETE');
+  const pose = await appel(`/contacts/${id}/tags`, 'POST', { tagId });
+  if (pose.statut === 422) throw new Error('Systeme.io : tag d’envoi refusé');
+  return { envoye: true, deja };
+}
+
+// Adresses des contacts qui portent un tag (100 au plus).
+export async function contactsAvecTag(nom: string): Promise<string[]> {
+  const r = await appel<{ items?: { email: string }[] }>(`/contacts?limit=100&tags=${await idTag(nom)}`);
+  return (r.donnees.items ?? []).map((x) => x.email.toLowerCase());
 }

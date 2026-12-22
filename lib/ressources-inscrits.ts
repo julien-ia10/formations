@@ -1,11 +1,13 @@
 import 'server-only';
+import { after } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { envoyerMail } from '@/lib/brevo';
-import { mailRessource } from '@/lib/mails';
+import { mailAlerteInscrit, mailRessource } from '@/lib/mails';
 import { lienRessource } from '@/lib/lien-ressource';
-import { ajouterASysteme, systemeBranche } from '@/lib/systeme';
+import { ajouterASysteme, contactsAvecTag, systemeBranche } from '@/lib/systeme';
 import { ressource, type Ressource } from '@/lib/ressources';
 import { APERCU } from '@/lib/apercu';
+import { cleEmail } from '@/lib/cle-email';
 
 export type InscritRessource = {
   ressource: string;
@@ -50,25 +52,45 @@ export async function inscrireRessource(r: Ressource, prenom: string, email: str
   if (avant?.envoye_le && Date.now() - new Date(avant.envoye_le).getTime() < 60000) return;
 
   const lien = lienRessource(r.slug);
-  if (!(await versSysteme({ ressource: r.slug, email, prenom, reponse }, { nom: r.nom, lien }))) {
+  const systeme = await versSysteme({ ressource: r.slug, email, prenom, reponse }, { nom: r.nom, lien });
+  if (!systeme?.envoye) {
     const m = mailRessource({ prenom, nom: r.nom, lien });
     await envoyerMail({ a: email, nom: prenom, sujet: m.sujet, html: m.html, texte: m.texte });
   }
   await suivi('envoi', (sb, delai) => sb.from('ressources_inscrits').update({ envoye_le: new Date().toISOString() }).eq('ressource', r.slug).eq('email', email).abortSignal(delai));
+
+  // Après la réponse au visiteur, pour ne pas le faire attendre.
+  if (r.alertes && systeme && !systeme.deja) {
+    after(() => prevenirPremiers(r, { prenom, email, reponse }).catch((e) => console.error('Alerte inscrit', e)));
+  }
+}
+
+const liste = (v?: string) => (v || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
+
+// Mail interne à Julien pour les premières personnes qui reçoivent une ressource (`alertes` : combien).
+// Destinataires : ALERTE_INSCRITS, sinon ADMIN_EMAILS. Ses adresses et celles des tests (INSCRITS_IGNORES) ne comptent pas.
+async function prevenirPremiers(r: Ressource, i: { prenom: string; email: string; reponse: string | null }) {
+  const ignores = new Set([...liste(process.env.ADMIN_EMAILS), ...liste(process.env.INSCRITS_IGNORES)].map(cleEmail));
+  if (ignores.has(cleEmail(i.email))) return;
+  const personnes = new Set([...(await contactsAvecTag(`Ressource : ${r.nom}`)), i.email].map(cleEmail).filter((e) => !ignores.has(e)));
+  if (personnes.size > r.alertes!) return;
+  const m = mailAlerteInscrit({ ...i, ressource: r.nom, rang: personnes.size, sur: r.alertes! });
+  for (const a of liste(process.env.ALERTE_INSCRITS || process.env.ADMIN_EMAILS)) await envoyerMail({ a, sujet: m.sujet, html: m.html, texte: m.texte });
 }
 
 // Newsletter : contact + tags dans Systeme.io, et envoi de la ressource si `envoi` est donné. En cas d'échec, la personne reste « à envoyer » dans l'admin.
-export async function versSysteme(i: Pick<InscritRessource, 'ressource' | 'email' | 'prenom' | 'reponse'>, envoi?: { nom: string; lien: string }): Promise<boolean> {
-  if (APERCU || !systemeBranche()) return false;
+export async function versSysteme(i: Pick<InscritRessource, 'ressource' | 'email' | 'prenom' | 'reponse'>, envoi?: { nom: string; lien: string }): Promise<{ envoye: boolean; deja: boolean } | null> {
+  if (APERCU || !systemeBranche()) return null;
+  let resultat;
   const nom = ressource(i.ressource)?.nom ?? i.ressource;
   try {
-    await ajouterASysteme({ email: i.email, prenom: i.prenom, tags: [`Ressource : ${nom}`, ...(i.reponse ? [`Profil : ${i.reponse}`] : [])], envoi });
+    resultat = await ajouterASysteme({ email: i.email, prenom: i.prenom, tags: [`Ressource : ${nom}`, ...(i.reponse ? [`Profil : ${i.reponse}`] : [])], envoi });
   } catch (e) {
     console.error('Systeme.io', e);
-    return false;
+    return null;
   }
   await suivi('Systeme.io', (sb, delai) => sb.from('ressources_inscrits').update({ systeme_le: new Date().toISOString() }).eq('ressource', i.ressource).eq('email', i.email).abortSignal(delai));
-  return true;
+  return resultat;
 }
 
 export async function lireInscrits(slug?: string): Promise<{ inscrits: InscritRessource[]; erreur?: string }> {
