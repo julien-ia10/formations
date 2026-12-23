@@ -611,8 +611,14 @@ html:has(.vitrine) { scroll-behavior: smooth; }
 .vitrine-haut { display: grid; gap: 32px; }
 .vitrine-accroche { font-size: 19px; line-height: 1.55; margin: 0 0 22px; max-width: 32em; }
 .vitrine-haut ul { list-style: none; margin: 0 0 26px; padding: 0; display: grid; gap: 8px; font-size: 17px; }
-.vitrine-haut li { padding-left: 26px; position: relative; }
-.vitrine-haut li::before { content: '✓'; position: absolute; left: 0; color: #D97757; font-weight: 700; }
+.vitrine-guide ul { display: grid; gap: 8px; font-size: 17px; line-height: 1.5; }
+.vitrine-guide { display: grid; gap: 28px; }
+.vitrine-guide > div > p { font-size: 17px; line-height: 1.6; color: var(--muted); margin: 0 0 22px; max-width: 40em; }
+.vitrine-guide figure { margin: 0; }
+.vitrine-guide img { display: block; width: 100%; height: auto; border-radius: 14px; }
+.vitrine-guide figcaption { margin-top: 12px; font-size: 14px; color: var(--muted); }
+.vitrine-haut li, .vitrine-guide li { padding-left: 26px; position: relative; }
+.vitrine-haut li::before, .vitrine-guide li::before { content: '✓'; position: absolute; left: 0; color: #D97757; font-weight: 700; }
 .vitrine .signature { margin: 0; color: var(--muted); }
 .vitrine .capture-carte { scroll-margin-top: 20px; }
 .vitrine-bloc { margin-top: 88px; }
@@ -656,6 +662,7 @@ html:has(.vitrine) { scroll-behavior: smooth; }
   .vitrine { padding-top: 56px; }
   .vitrine-haut { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 72px; align-items: center; }
   .vitrine .capture-carte { padding: 32px; }
+  .vitrine-guide { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 56px; align-items: center; }
 }
 .vitrine p, .vitrine dd, .vitrine h2 { text-wrap: pretty; }
 .nuit .bloc-code pre { background: #1F1E1C; color: #FAF9F5; }

@@ -43,6 +43,20 @@ export function PageVitrine({ r, v }: { r: Ressource; v: Vitrine }) {
         </ul>
       </section>
 
+      {v.guide && (
+        <section className="vitrine-bloc vitrine-guide">
+          <div>
+            <h2>{v.guide.titre}</h2>
+            <p>{v.guide.texte}</p>
+            <ul>{v.guide.points.map((p) => <li key={p}>{p}</li>)}</ul>
+          </div>
+          <figure>
+            <img src={v.guide.image} alt={v.guide.alt} width={1110} height={434} loading="lazy" />
+            <figcaption>{v.guide.legende}</figcaption>
+          </figure>
+        </section>
+      )}
+
       <section className="vitrine-bloc">
         <h2>{v.plusTitre}</h2>
         <dl className="vitrine-plus">

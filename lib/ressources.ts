@@ -31,6 +31,7 @@ export type Vitrine = {
   stylesTitre: string;
   stylesTexte: string;
   styles: { nom: string; video: string; affiche: string; texte: string }[];
+  guide?: { titre: string; texte: string; points: string[]; image: string; alt: string; legende: string };
   plusTitre: string;
   plus: { nom: string; texte: string }[];
   mention: string;
