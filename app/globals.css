@@ -666,3 +666,52 @@ html:has(.vitrine) { scroll-behavior: smooth; }
 }
 .vitrine p, .vitrine dd, .vitrine h2 { text-wrap: pretty; }
 .nuit .bloc-code pre { background: #1F1E1C; color: #FAF9F5; }
+
+/* Page « ciel » : ressource Opensky, bleu nuit comme l'application */
+.ciel { --bg: #060E2A; --texte: #F4F7FF; --muted: #AEBBDD; --carte: #101C42; --ligne: #2B3B70; --orange: #6FA8FF; --fond2: #101C42; --hl: #23458F; }
+html:has(.ciel), body:has(.ciel) { background: #060E2A; }
+html:has(.ciel-page) { scroll-behavior: smooth; }
+.ciel .btn, .ciel .capture-form .btn.payer, .ciel .copier-code { background: #2768ED; color: #fff; }
+.ciel .capture-form .capture-accord input { accent-color: #2768ED; }
+.ciel :is(a, button):focus-visible { outline-color: #6FA8FF; }
+.ciel.ressource .texte-riche blockquote, .ciel .ressource-pdf:hover { border-color: #6FA8FF; }
+.ciel .texte-riche a { color: #8DBBFF; }
+.ciel .bloc-code pre { background: #101C42; color: #F4F7FF; }
+.ciel-page { background-repeat: no-repeat; background-position: top center; background-size: 100% 760px, max(100%, 1352px) 760px; }
+.ciel-contenu { max-width: 1080px; margin: 0 auto; padding: 32px 20px 48px; }
+.ciel-haut { display: grid; gap: 32px; }
+.ciel-logo { display: block; width: 64px; height: 64px; margin: 0 0 20px; }
+.ciel h1 { font-size: clamp(38px, 5.4vw, 62px); font-weight: 600; line-height: 1.06; letter-spacing: -.03em; margin: 0 0 18px; text-wrap: balance; }
+.ciel.ressource h1 { font-size: clamp(34px, 5vw, 48px); }
+.ciel h1 span { color: #9CC5FF; }
+.ciel-accroche { font-size: 18px; line-height: 1.55; margin: 0 0 20px; max-width: 32em; }
+.ciel-haut ul { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 8px; font-size: 17px; line-height: 1.45; }
+.ciel-haut li { position: relative; padding-left: 26px; }
+.ciel-haut li::before { content: '✓'; position: absolute; left: 0; color: #9CC5FF; font-weight: 700; }
+.ciel-page .signature { margin: 0; color: var(--muted); }
+.ciel-page .capture-carte { scroll-margin-top: 20px; }
+.ciel-bloc { margin-top: 72px; }
+.ciel-bloc h2 { font-size: clamp(26px, 3.4vw, 38px); font-weight: 600; letter-spacing: -.02em; margin: 0 0 20px; text-wrap: balance; }
+.demo { margin: 0 0 28px; }
+.demo video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 16px; background: #101C42; }
+.demo figcaption, .texte-riche figcaption { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.ciel-images { list-style: none; margin: 0 0 32px; padding: 0; display: grid; gap: 28px; }
+.ciel-images img { display: block; width: 100%; height: auto; aspect-ratio: 704 / 532; object-fit: cover; object-position: top; border-radius: 16px; }
+.ciel-images p { margin: 12px 0 0; font-size: 16px; line-height: 1.5; }
+.ciel-mention { margin: 64px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.texte-riche figure { margin: 20px 0 24px; }
+.texte-riche figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 14px; }
+@media (min-width: 700px) { .ciel-images { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 900px) {
+  .ciel-contenu { padding-top: 56px; }
+  .ciel-haut { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 64px; align-items: center; }
+  .ciel-page .capture-carte { padding: 32px; }
+}
+@media print {
+  .ciel { --texte: #14141C; --muted: #55555F; --ligne: #D5DAE8; --fond2: #F2F5FC; color-scheme: light; color: #14141C; }
+  html:has(.ciel), body:has(.ciel) { background: #fff; }
+  .ciel .demo { display: none; }
+  .ciel .texte-riche a { color: #1D55CC; }
+  .texte-riche figure { break-inside: avoid; }
+  .texte-riche figure img { max-height: 88mm; width: auto; }
+}

@@ -38,10 +38,12 @@ export async function formation(p: Produit) {
 }
 
 // Texte riche : seulement des balises sûres.
-export function nettoyerHtml(html: string) {
+// `images` : pour les ressources gratuites, dont les images sont rangées dans public/ressources.
+export function nettoyerHtml(html: string, { images = false } = {}) {
   return sanitizeHtml(html, {
-    allowedTags: ['p', 'br', 'h2', 'h3', 'strong', 'b', 'em', 'i', 'u', 's', 'ul', 'ol', 'li', 'a', 'blockquote', 'code', 'pre', 'hr', 'table', 'thead', 'tbody', 'tr', 'th', 'td'],
-    allowedAttributes: { a: ['href', 'target', 'rel'] },
+    allowedTags: [...(images ? ['figure', 'figcaption', 'img'] : []), 'p', 'br', 'h2', 'h3', 'strong', 'b', 'em', 'i', 'u', 's', 'ul', 'ol', 'li', 'a', 'blockquote', 'code', 'pre', 'hr', 'table', 'thead', 'tbody', 'tr', 'th', 'td'],
+    allowedAttributes: { a: ['href', 'target', 'rel'], img: ['src', 'alt', 'width', 'height'] },
+    exclusiveFilter: (f) => f.tag === 'img' && !f.attribs.src?.startsWith('/ressources/'),
     allowedSchemes: ['http', 'https', 'mailto'],
     transformTags: { a: sanitizeHtml.simpleTransform('a', { target: '_blank', rel: 'noopener noreferrer' }) },
   }).trim();

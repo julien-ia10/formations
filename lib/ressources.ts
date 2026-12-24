@@ -1,5 +1,6 @@
 import { antiComplaisance } from '@/content/ressources/anti-complaisance';
 import { kitOpus56 } from '@/content/ressources/kit-opus-5-6';
+import { opensky } from '@/content/ressources/opensky';
 import { deepseekSuperagent } from '@/content/ressources/deepseek-superagent';
 
 // Ressources gratuites (lead magnets). Une ressource = un fichier dans content/ressources + une ligne dans RESSOURCES.
@@ -19,6 +20,7 @@ export type Ressource = {
   pdf?: string; // fichier dans public/, généré par scripts/pdf-ressource.mjs
   fichier?: { src: string; texte: string }; // fichier à télécharger en haut de la page de la ressource
   vitrine?: Vitrine; // page de capture sombre aux couleurs de Claude, qui montre le contenu du kit
+  ciel?: Ciel; // petite page de capture bleu nuit : formulaire, vidéo de démo, captures
   alertes?: number; // prévenir Julien par mail pour les N premières personnes
   question?: Question | null; // null = pas de question ; absent = question habituelle
   contenu: string; // HTML de la ressource (un <pre><code> = un bloc avec bouton « Copier »)
@@ -36,6 +38,14 @@ export type Vitrine = {
   plus: { nom: string; texte: string }[];
   mention: string;
 };
+export type Ciel = {
+  logo: string;
+  fond: string;
+  demo: Demo;
+  images: { src: string; alt: string; texte: string; largeur: number; hauteur: number }[];
+  mention: string;
+};
+export type Demo = { src: string; affiche: string; soustitres: string; titre: string; legende: string }; // vidéo rangée dans public/
 export type Video = { type: 'loom' | 'youtube'; id: string; titre: string };
 export type Question = { texte: string; choix: string[] };
 
@@ -45,7 +55,7 @@ export const QUESTION: Question = {
 };
 
 // La plus récente en premier.
-export const RESSOURCES: Ressource[] = [kitOpus56, deepseekSuperagent, antiComplaisance];
+export const RESSOURCES: Ressource[] = [opensky, kitOpus56, deepseekSuperagent, antiComplaisance];
 
 export const ressource = (slug: string) => RESSOURCES.find((r) => r.slug === slug);
 export const questionDe = (r: Ressource) => (r.question === undefined ? QUESTION : r.question);

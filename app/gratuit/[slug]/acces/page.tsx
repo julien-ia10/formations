@@ -2,6 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import { ressource } from '@/lib/ressources';
 import { cleValable } from '@/lib/lien-ressource';
 import { nettoyerHtml, slugifier } from '@/lib/contenu';
+import { LecteurDemo } from '../lecteur-demo';
 import { TexteRiche } from '@/app/espace/[produit]/[lecon]/texte-riche';
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ cle?: string | string[] }> };
@@ -31,9 +32,9 @@ export default async function Acces({ params, searchParams }: Props) {
   const r = ressource((await params).slug);
   if (!r) notFound();
   if (!cleValable(r.slug, String((await searchParams).cle ?? ''))) redirect(`/gratuit/${r.slug}`);
-  const { html, titres } = avecSommaire(nettoyerHtml(r.contenu));
+  const { html, titres } = avecSommaire(nettoyerHtml(r.contenu, { images: true }));
   return (
-    <main className={r.vitrine ? 'ressource nuit' : 'ressource'}>
+    <main className={r.vitrine ? 'ressource nuit' : r.ciel ? 'ressource nuit ciel' : 'ressource'}>
       <p className="signature">
         <img src="/claude-360/julien.jpg" alt="" width={40} height={40} />
         Julien Massey
@@ -41,6 +42,7 @@ export default async function Acces({ params, searchParams }: Props) {
       <h1>{r.nom}</h1>
       {r.fichier && <a className="btn ressource-fichier" href={r.fichier.src} download>{r.fichier.texte}</a>}
       {r.pdf && <a className="ressource-pdf" href={r.pdf} download>Télécharger le guide en PDF</a>}
+      {r.ciel && <LecteurDemo demo={r.ciel.demo} />}
       {r.videos?.map((v) => (
         <section key={v.id} className="ressource-video">
           <h2>{v.titre}</h2>
