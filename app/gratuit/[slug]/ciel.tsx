@@ -26,6 +26,15 @@ export function PageCiel({ r, c }: { r: Ressource; c: Ciel }) {
           <h2>{c.demo.titre}</h2>
           <LecteurDemo demo={c.demo} />
         </section>
+        {c.projet && (
+          <section className="ciel-bloc">
+            <h2>{c.projet.titre}</h2>
+            <figure className="ciel-projet">
+              <img src={c.projet.src} alt={c.projet.alt} width={c.projet.largeur} height={c.projet.hauteur} loading="lazy" />
+              <figcaption>{c.projet.legende}</figcaption>
+            </figure>
+          </section>
+        )}
         <section className="ciel-bloc">
           <h2>À quoi ça ressemble</h2>
           <ul className="ciel-images">

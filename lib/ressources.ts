@@ -43,6 +43,7 @@ export type Ciel = {
   fond: string;
   demo: Demo;
   images: { src: string; alt: string; texte: string; largeur: number; hauteur: number }[];
+  projet?: { titre: string; src: string; alt: string; legende: string; largeur: number; hauteur: number }; // capture de la page GitHub
   mention: string;
 };
 export type Demo = { src: string; affiche: string; soustitres: string; titre: string; legende: string }; // vidéo rangée dans public/

@@ -45,12 +45,21 @@ export const opensky: Ressource = {
       { src: `${DOSSIER}/installation-ia.webp`, alt: 'Écran de choix de l’IA : ChatGPT, en local, clé API ou serveur', texte: 'Tu choisis ton IA : ton compte ChatGPT, une clé, ou tout en local.', largeur: 1440, hauteur: 1192 },
       { src: `${DOSSIER}/demander-avant.webp`, alt: 'Réglage Ask before, qui définit quand Opensky demande ton accord', texte: 'Tu décides quand il doit te demander ton accord.', largeur: 704, hauteur: 532 },
     ],
+    projet: {
+      titre: 'Un projet ouvert, sur GitHub',
+      src: `${DOSSIER}/github.webp`,
+      alt: 'Page GitHub du projet Opensky, avec 8 100 étoiles',
+      legende: 'La page GitHub du projet, avec environ 8 100 étoiles le 24 décembre 2026.',
+      largeur: 1368,
+      hauteur: 534,
+    },
     mention: 'Opensky est un projet indépendant de Saad Kamal, sous licence MIT. Images (captures et maquettes) et vidéo : dépôt GitHub du projet.',
   },
   contenu: typo(`
 <p>Opensky est une application gratuite et open source qui agit sur ton ordinateur quand tu lui parles ou que tu lui écris. Elle ouvre une appli, te montre un bouton, clique, fait défiler et tape du texte.</p>
 <p>Dans ce guide, tu l’installes, tu lances ta première commande sans créer de compte, puis tu branches une IA pour les demandes plus longues.</p>
 ${image('site-officiel', 'Page d’accueil du site officiel d’Opensky', 'Le site officiel du projet.', 1440, 900)}
+${image('github', 'Page GitHub du projet Opensky, avec 8 100 étoiles', 'La page GitHub du projet, le 24 décembre 2026. C’est là que se trouvent le code et les téléchargements.', 1368, 534)}
 <p>Les liens : ${lien(DEPOT, 'Projet GitHub')} · ${lien('https://saadkamal.github.io/opensky/', 'Site officiel')} · ${lien(doc('docs/languages/fr.md'), 'Présentation officielle en français')}</p>
 
 <h2>1. Comprendre ce que tu installes</h2>

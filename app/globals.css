@@ -695,6 +695,9 @@ html:has(.ciel-page) { scroll-behavior: smooth; }
 .demo { margin: 0 0 28px; }
 .demo video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 16px; background: #101C42; }
 .demo figcaption, .texte-riche figcaption { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.ciel-projet { margin: 0; }
+.ciel-projet img { display: block; width: 100%; height: auto; border: 1px solid var(--ligne); border-radius: 16px; }
+.ciel-projet figcaption { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--muted); }
 .ciel-images { list-style: none; margin: 0 0 32px; padding: 0; display: grid; gap: 28px; }
 .ciel-images img { display: block; width: 100%; height: auto; aspect-ratio: 704 / 532; object-fit: cover; object-position: top; border-radius: 16px; }
 .ciel-images p { margin: 12px 0 0; font-size: 16px; line-height: 1.5; }
