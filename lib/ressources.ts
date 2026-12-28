@@ -3,6 +3,13 @@ import { kitOpus56 } from '@/content/ressources/kit-opus-5-6';
 import { opensky } from '@/content/ressources/opensky';
 import { cinqVideosClaude } from '@/content/ressources/5-videos-claude';
 import { claudeCodeGratuit } from '@/content/ressources/claude-code-gratuit';
+import { gpuGoogle } from '@/content/ressources/gpu-google';
+import { openjarvis } from '@/content/ressources/openjarvis';
+import { markitdown } from '@/content/ressources/markitdown';
+import { obscura } from '@/content/ressources/obscura';
+import { nekodrop } from '@/content/ressources/nekodrop';
+import { claudeAppelle } from '@/content/ressources/claude-appelle';
+import { kit3d } from '@/content/ressources/kit-3d-6-prompts';
 import { deepseekSuperagent } from '@/content/ressources/deepseek-superagent';
 
 // Ressources gratuites (lead magnets). Une ressource = un fichier dans content/ressources + une ligne dans RESSOURCES.
@@ -60,7 +67,7 @@ export const QUESTION: Question = {
 };
 
 // La plus récente en premier.
-export const RESSOURCES: Ressource[] = [claudeCodeGratuit, cinqVideosClaude, opensky, kitOpus56, deepseekSuperagent, antiComplaisance];
+export const RESSOURCES: Ressource[] = [kit3d, claudeAppelle, nekodrop, obscura, markitdown, openjarvis, gpuGoogle, claudeCodeGratuit, cinqVideosClaude, opensky, kitOpus56, deepseekSuperagent, antiComplaisance];
 
 export const ressource = (slug: string) => RESSOURCES.find((r) => r.slug === slug);
 export const questionDe = (r: Ressource) => (r.question === undefined ? QUESTION : r.question);
