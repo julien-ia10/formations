@@ -1,5 +1,5 @@
 import { notFound, redirect } from 'next/navigation';
-import { ressource } from '@/lib/ressources';
+import { miniatureYoutube, ressource } from '@/lib/ressources';
 import { cleValable } from '@/lib/lien-ressource';
 import { nettoyerHtml, slugifier } from '@/lib/contenu';
 import { LecteurDemo } from '../lecteur-demo';
@@ -50,6 +50,21 @@ export default async function Acces({ params, searchParams }: Props) {
           <a href={LECTEURS[v.type].page + v.id}>{LECTEURS[v.type].page + v.id}</a>
         </section>
       ))}
+      {r.parcours && (
+        <ol className="ressource-parcours">
+          {r.parcours.map((v, i) => (
+            <li key={v.id}>
+              <span className="parcours-etape">{i + 1}. {v.etape} · {v.duree}</span>
+              <h2>{v.titre}</h2>
+              <a className="parcours-video" href={LECTEURS.youtube.page + v.id} target="_blank" rel="noopener" aria-label={`Regarder sur YouTube : ${v.titre}`}>
+                <img src={miniatureYoutube(v.id)} alt="" width={1280} height={720} />
+                <span className="parcours-lecture" aria-hidden="true" />
+              </a>
+              <p>{v.texte}</p>
+            </li>
+          ))}
+        </ol>
+      )}
       {titres.length > 3 && (
         <nav className="ressource-sommaire" aria-label="Sommaire">
           <strong>Le guide</strong>

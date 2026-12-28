@@ -536,6 +536,23 @@ button.lien.danger { color: #C2410C; }
 .capture-miniature { margin: 0 0 22px; }
 .capture-miniature img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; border: 1px solid var(--ligne); }
 .capture-miniature figcaption { margin-top: 8px; font-size: 14px; color: var(--muted); }
+.capture-parcours, .ressource-parcours { list-style: none; margin: 0; padding: 0; display: grid; }
+.capture-parcours { gap: 12px; }
+.capture-texte .capture-parcours li { display: grid; grid-template-columns: 168px 1fr; gap: 16px; align-items: center; padding: 0; }
+.capture-texte .capture-parcours li::before { content: none; }
+.capture-parcours img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; }
+.capture-parcours strong { display: block; font-size: 16px; line-height: 1.4; }
+.parcours-etape { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 600; color: var(--orange); }
+.ressource-parcours { gap: 44px; margin-top: 28px; }
+.ressource-parcours h2 { font-size: 22px; line-height: 1.3; margin: 0 0 14px; }
+.ressource-parcours p { font-size: 17px; line-height: 1.6; margin: 14px 0 0; }
+.parcours-video { position: relative; display: block; }
+.parcours-video img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; }
+.parcours-lecture { position: absolute; left: 16px; bottom: 16px; width: 60px; height: 60px; border-radius: 50%; background: #544AE6; }
+.parcours-lecture::after { content: ''; position: absolute; left: 23px; top: 19px; border: solid transparent; border-width: 11px 0 11px 18px; border-left-color: #fff; }
+.parcours-video:hover .parcours-lecture { background: #4338CA; }
+.parcours-video:focus-visible { outline: 2px solid #544AE6; outline-offset: 3px; border-radius: 14px; }
+@media (max-width: 560px) { .capture-texte .capture-parcours li { grid-template-columns: 124px 1fr; gap: 12px; } .capture-parcours strong { font-size: 15px; } .parcours-lecture { left: 10px; bottom: 10px; transform: scale(.75); transform-origin: left bottom; } }
 .capture-piege { position: absolute; left: -9999px; width: 1px; height: 1px; }
 .capture-ok p { line-height: 1.6; margin: 0 0 12px; overflow-wrap: anywhere; }
 .ressource { max-width: 720px; margin: 0 auto; padding: 28px 20px 72px; }

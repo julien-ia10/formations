@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { questionDe, ressource } from '@/lib/ressources';
+import { miniatureYoutube, questionDe, ressource } from '@/lib/ressources';
 import { PageVitrine } from './vitrine';
 import { PageCiel } from './ciel';
 import { Formulaire } from './formulaire';
@@ -10,7 +10,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const r = ressource((await params).slug);
   if (!r) return {};
-  return { title: r.nom, description: r.accroche, openGraph: { title: r.nom, description: r.accroche, images: r.miniature ? [r.miniature.src] : r.vitrine ? [r.vitrine.scenes[0].image] : r.ciel ? [r.ciel.demo.affiche] : undefined } };
+  return { title: r.nom, description: r.accroche, openGraph: { title: r.nom, description: r.accroche, images: r.parcours ? [miniatureYoutube(r.parcours[0].id)] : r.miniature ? [r.miniature.src] : r.vitrine ? [r.vitrine.scenes[0].image] : r.ciel ? [r.ciel.demo.affiche] : undefined } };
 }
 
 // Page de capture d'une ressource gratuite (lien envoyé en message privé Instagram).
@@ -35,7 +35,20 @@ export default async function Capture({ params }: Props) {
           </figure>
         )}
         {r.pointsTitre && <h2>{r.pointsTitre}</h2>}
-        <ul>{r.points.map((p) => <li key={p}>{p}</li>)}</ul>
+        {r.points.length > 0 && <ul>{r.points.map((p) => <li key={p}>{p}</li>)}</ul>}
+        {r.parcours && (
+          <ol className="capture-parcours">
+            {r.parcours.map((v, i) => (
+              <li key={v.id}>
+                <img src={miniatureYoutube(v.id)} alt="" width={1280} height={720} />
+                <div>
+                  <span className="parcours-etape">{i + 1}. {v.etape} · {v.duree}</span>
+                  <strong>{v.titre}</strong>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
       <div className="carte capture-carte">
         <Formulaire slug={r.slug} question={questionDe(r)} bouton={r.bouton ?? 'Recevoir la ressource'} />

@@ -1,6 +1,7 @@
 import { antiComplaisance } from '@/content/ressources/anti-complaisance';
 import { kitOpus56 } from '@/content/ressources/kit-opus-5-6';
 import { opensky } from '@/content/ressources/opensky';
+import { cinqVideosClaude } from '@/content/ressources/5-videos-claude';
 import { deepseekSuperagent } from '@/content/ressources/deepseek-superagent';
 
 // Ressources gratuites (lead magnets). Une ressource = un fichier dans content/ressources + une ligne dans RESSOURCES.
@@ -17,6 +18,7 @@ export type Ressource = {
   bouton?: string;
   miniature?: { src: string; alt: string; legende?: string }; // image 16:9 de la page de capture (miniature de la vidéo)
   videos?: Video[]; // lecteurs en haut de la page de la ressource, dans l'ordre
+  parcours?: Etape[]; // vidéos YouTube à regarder dans l'ordre : miniatures sur la page de capture, liens sur la page de la ressource
   pdf?: string; // fichier dans public/, généré par scripts/pdf-ressource.mjs
   fichier?: { src: string; texte: string }; // fichier à télécharger en haut de la page de la ressource
   vitrine?: Vitrine; // page de capture sombre aux couleurs de Claude, qui montre le contenu du kit
@@ -48,6 +50,7 @@ export type Ciel = {
 };
 export type Demo = { src: string; affiche: string; soustitres: string; titre: string; legende: string }; // vidéo rangée dans public/
 export type Video = { type: 'loom' | 'youtube'; id: string; titre: string };
+export type Etape = { id: string; etape: string; titre: string; duree: string; texte: string };
 export type Question = { texte: string; choix: string[] };
 
 export const QUESTION: Question = {
@@ -56,7 +59,8 @@ export const QUESTION: Question = {
 };
 
 // La plus récente en premier.
-export const RESSOURCES: Ressource[] = [opensky, kitOpus56, deepseekSuperagent, antiComplaisance];
+export const RESSOURCES: Ressource[] = [cinqVideosClaude, opensky, kitOpus56, deepseekSuperagent, antiComplaisance];
 
 export const ressource = (slug: string) => RESSOURCES.find((r) => r.slug === slug);
 export const questionDe = (r: Ressource) => (r.question === undefined ? QUESTION : r.question);
+export const miniatureYoutube = (id: string) => `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
