@@ -2,6 +2,7 @@ import { antiComplaisance } from '@/content/ressources/anti-complaisance';
 import { kitOpus56 } from '@/content/ressources/kit-opus-5-6';
 import { opensky } from '@/content/ressources/opensky';
 import { cinqVideosClaude } from '@/content/ressources/5-videos-claude';
+import { claudeCodeGratuit } from '@/content/ressources/claude-code-gratuit';
 import { deepseekSuperagent } from '@/content/ressources/deepseek-superagent';
 
 // Ressources gratuites (lead magnets). Une ressource = un fichier dans content/ressources + une ligne dans RESSOURCES.
@@ -59,7 +60,7 @@ export const QUESTION: Question = {
 };
 
 // La plus récente en premier.
-export const RESSOURCES: Ressource[] = [cinqVideosClaude, opensky, kitOpus56, deepseekSuperagent, antiComplaisance];
+export const RESSOURCES: Ressource[] = [claudeCodeGratuit, cinqVideosClaude, opensky, kitOpus56, deepseekSuperagent, antiComplaisance];
 
 export const ressource = (slug: string) => RESSOURCES.find((r) => r.slug === slug);
 export const questionDe = (r: Ressource) => (r.question === undefined ? QUESTION : r.question);
