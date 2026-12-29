@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 };
 
 // Page « lien en bio » (TikTok, YouTube) : toutes les ressources, avec une recherche par mot-clé.
-// /gratuit?mot=JARVIS ouvre directement la bonne ressource.
-export default async function Gratuit({ searchParams }: { searchParams: Promise<{ mot?: string | string[] }> }) {
+// /ressources?mot=JARVIS ouvre directement la bonne ressource.
+export default async function Ressources({ searchParams }: { searchParams: Promise<{ mot?: string | string[] }> }) {
   const { mot } = await searchParams;
   const texte = typeof mot === 'string' ? mot.slice(0, 60) : '';
   const trouvee = parMot(RESSOURCES, texte);

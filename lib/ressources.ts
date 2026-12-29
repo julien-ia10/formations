@@ -14,10 +14,10 @@ import { cinquanteProjets } from '@/content/ressources/50-projets-ia';
 import { deepseekSuperagent } from '@/content/ressources/deepseek-superagent';
 
 // Ressources gratuites (lead magnets). Une ressource = un fichier dans content/ressources + une ligne dans RESSOURCES.
-// Tout le reste suit : page « lien en bio » (/gratuit, recherche par mot-clé), page de capture (/gratuit/slug), e-mail, page de la ressource, admin, tag Systeme.io.
+// Tout le reste suit : page « lien en bio » (/ressources, recherche par mot-clé), page de capture (/gratuit/slug), e-mail, page de la ressource, admin, tag Systeme.io.
 export type Ressource = {
   slug: string; // adresse de la page : /gratuit/slug
-  mots: string[]; // mots-clés dits dans la vidéo (page /gratuit) ; le premier est affiché. Un mot = une seule ressource
+  mots: string[]; // mots-clés dits dans la vidéo (page /ressources) ; le premier est affiché. Un mot = une seule ressource
   nom: string; // nom court : e-mail, admin, tag Systeme.io
   cree: string; // AAAA-MM-JJ
   titre: string; // début du titre de la page de capture

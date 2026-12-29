@@ -1,4 +1,4 @@
-// Recherche de la page /gratuit : sans accents ni majuscules, et tolérante aux fautes de frappe.
+// Recherche de la page /ressources : sans accents ni majuscules, et tolérante aux fautes de frappe.
 type Cherchable = { slug: string; nom: string; mots: string[] };
 
 export const simplifier = (t: string) => t.normalize('NFD').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();

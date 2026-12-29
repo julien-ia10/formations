@@ -17,7 +17,7 @@ export function Recherche({ ressources, depart }: { ressources: Carte[]; depart:
 
   return (
     <>
-      <form action="/gratuit" className="bio-recherche" role="search">
+      <form action="/ressources" className="bio-recherche" role="search">
         <input
           type="search" name="mot" value={texte} onChange={(e) => setTexte(e.target.value)}
           placeholder="Exemple : JARVIS" aria-label="Le mot de la vidéo" maxLength={60}
