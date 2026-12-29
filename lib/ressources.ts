@@ -10,6 +10,7 @@ import { obscura } from '@/content/ressources/obscura';
 import { nekodrop } from '@/content/ressources/nekodrop';
 import { claudeAppelle } from '@/content/ressources/claude-appelle';
 import { kit3d } from '@/content/ressources/kit-3d-6-prompts';
+import { cinquanteProjets } from '@/content/ressources/50-projets-ia';
 import { deepseekSuperagent } from '@/content/ressources/deepseek-superagent';
 
 // Ressources gratuites (lead magnets). Une ressource = un fichier dans content/ressources + une ligne dans RESSOURCES.
@@ -31,6 +32,7 @@ export type Ressource = {
   fichier?: { src: string; texte: string }; // fichier à télécharger en haut de la page de la ressource
   vitrine?: Vitrine; // page de capture sombre aux couleurs de Claude, qui montre le contenu du kit
   ciel?: Ciel; // petite page de capture bleu nuit : formulaire, vidéo de démo, captures
+  galerie?: Galerie; // liste de projets en images : mur d’images sur la page de capture, fiches avec prompt sur la page de la ressource
   alertes?: number; // prévenir Julien par mail pour les N premières personnes
   question?: Question | null; // null = pas de question ; absent = question habituelle
   contenu: string; // HTML de la ressource (un <pre><code> = un bloc avec bouton « Copier »)
@@ -56,6 +58,26 @@ export type Ciel = {
   projet?: { titre: string; src: string; alt: string; legende: string; largeur: number; hauteur: number }; // capture de la page GitHub
   mention: string;
 };
+export type Projet = {
+  id: string; // ancre de la fiche et nom de l'image
+  nom: string;
+  depot: string; // auteur/projet sur GitHub
+  etoiles: string;
+  niveau: 'Facile' | 'Moyen' | 'Avancé';
+  quoi: string;
+  prevoir: string;
+  image: string;
+  prompt: string;
+  site?: string; // version à ouvrir sans rien installer
+  guide?: string; // slug d'une autre ressource gratuite
+};
+export type Chapitre = { id: string; titre: string; texte: string; projets: Projet[] };
+export type Galerie = {
+  debut: string[]; // identifiants des projets conseillés pour commencer
+  verification: string; // prompt de vérification avant d'installer
+  chapitres: Chapitre[];
+  mention: string;
+};
 export type Demo = { src: string; affiche: string; soustitres: string; titre: string; legende: string }; // vidéo rangée dans public/
 export type Video = { type: 'loom' | 'youtube'; id: string; titre: string };
 export type Etape = { id: string; etape: string; titre: string; duree: string; texte: string };
@@ -67,7 +89,7 @@ export const QUESTION: Question = {
 };
 
 // La plus récente en premier.
-export const RESSOURCES: Ressource[] = [kit3d, claudeAppelle, nekodrop, obscura, markitdown, openjarvis, gpuGoogle, claudeCodeGratuit, cinqVideosClaude, opensky, kitOpus56, deepseekSuperagent, antiComplaisance];
+export const RESSOURCES: Ressource[] = [cinquanteProjets, kit3d, claudeAppelle, nekodrop, obscura, markitdown, openjarvis, gpuGoogle, claudeCodeGratuit, cinqVideosClaude, opensky, kitOpus56, deepseekSuperagent, antiComplaisance];
 
 export const ressource = (slug: string) => RESSOURCES.find((r) => r.slug === slug);
 export const questionDe = (r: Ressource) => (r.question === undefined ? QUESTION : r.question);
