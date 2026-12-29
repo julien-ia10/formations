@@ -4,6 +4,7 @@ import { imageDe, miniatureYoutube, questionDe, ressource, RESSOURCES } from '@/
 import { parMot } from '@/lib/recherche-ressources';
 import { PageVitrine } from './vitrine';
 import { PageCiel } from './ciel';
+import { PageGalerie } from './galerie';
 import { Formulaire } from './formulaire';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -25,6 +26,7 @@ export default async function Capture({ params }: Props) {
     notFound();
   }
   if (r.vitrine) return <PageVitrine r={r} v={r.vitrine} />;
+  if (r.galerie) return <PageGalerie r={r} g={r.galerie} />;
   if (r.ciel) return <PageCiel r={r} c={r.ciel} />;
   return (
     <main className="capture">
