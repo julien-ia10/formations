@@ -4,6 +4,7 @@ const DOSSIER = '/ressources/kit-opus-5-6';
 
 export const kitOpus56: Ressource = {
   slug: 'kit-opus-5-6',
+  mots: ['OPUS'],
   nom: 'Kit de démarrage Opus 5.6',
   cree: '2026-12-22',
   titre: 'Le kit de démarrage',

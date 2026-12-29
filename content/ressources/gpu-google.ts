@@ -5,6 +5,7 @@ const D = '/ressources/gpu-google';
 
 export const gpuGoogle: Ressource = {
   slug: 'gpu-google',
+  mots: ['GPU'],
   nom: 'Guide GPU Google pour Claude Code',
   cree: '2026-12-28',
   titre: 'Fais tourner tes calculs sur',

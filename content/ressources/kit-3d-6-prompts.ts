@@ -14,6 +14,7 @@ ${bloc(s.complet)}`;
 
 export const kit3d: Ressource = {
   slug: 'kit-3d-6-prompts',
+  mots: ['KIT'],
   nom: 'Kit 3D : 3 scènes en 6 prompts',
   cree: '2026-12-28',
   titre: 'Crée des scènes 3D avec Claude',

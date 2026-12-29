@@ -5,6 +5,7 @@ const D = '/ressources/claude-appelle';
 
 export const claudeAppelle: Ressource = {
   slug: 'claude-appelle',
+  mots: ['APPEL'],
   nom: 'Guide : Claude t’appelle au téléphone',
   cree: '2026-12-28',
   titre: 'Donne un téléphone',

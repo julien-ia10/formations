@@ -45,6 +45,7 @@ Indique-moi comment ouvrir l'URL authentifiée et où suivre la première missio
 
 export const deepseekSuperagent: Ressource = {
   slug: 'deepseek-superagent',
+  mots: ['DEEPSEEK', 'SUPERAGENT'],
   nom: 'Guide DeepSeek Harness + Superagent',
   cree: '2026-12-22',
   titre: 'Installe l’agent DeepSeek qui',

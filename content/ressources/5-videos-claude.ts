@@ -2,6 +2,7 @@ import type { Ressource } from '@/lib/ressources';
 
 export const cinqVideosClaude: Ressource = {
   slug: '5-videos-claude',
+  mots: ['CLAUDE'],
   nom: 'Les 5 vidéos pour maîtriser Claude',
   cree: '2026-12-28',
   titre: 'Les 5 seules vidéos à regarder pour',

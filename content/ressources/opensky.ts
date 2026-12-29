@@ -15,6 +15,7 @@ const typo = (html: string) =>
 
 export const opensky: Ressource = {
   slug: 'opensky',
+  mots: ['SKY'],
   nom: 'Guide Opensky',
   cree: '2026-12-24',
   titre: 'Contrôle ton ordinateur',

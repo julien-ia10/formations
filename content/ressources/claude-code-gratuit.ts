@@ -4,6 +4,7 @@ const lien = (url: string, texte: string) => `<a href="${url}">${texte}</a>`;
 
 export const claudeCodeGratuit: Ressource = {
   slug: 'claude-code-gratuit',
+  mots: ['GRATUIT'],
   nom: 'Claude Code gratuit : les 3 méthodes',
   cree: '2026-12-28',
   titre: 'Utilise Claude Code',

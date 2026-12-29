@@ -2,6 +2,7 @@ import type { Ressource } from '@/lib/ressources';
 
 export const antiComplaisance: Ressource = {
   slug: 'anti-complaisance',
+  mots: ['HONNÊTE', 'COMPLAISANCE'],
   nom: 'Le prompt anti-complaisance',
   cree: '2026-12-21',
   titre: 'Le prompt qui empêche l’IA de te',

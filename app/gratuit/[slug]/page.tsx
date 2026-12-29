@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { miniatureYoutube, questionDe, ressource } from '@/lib/ressources';
+import { notFound, redirect } from 'next/navigation';
+import { imageDe, miniatureYoutube, questionDe, ressource, RESSOURCES } from '@/lib/ressources';
+import { parMot } from '@/lib/recherche-ressources';
 import { PageVitrine } from './vitrine';
 import { PageCiel } from './ciel';
 import { Formulaire } from './formulaire';
@@ -10,13 +11,19 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const r = ressource((await params).slug);
   if (!r) return {};
-  return { title: r.nom, description: r.accroche, openGraph: { title: r.nom, description: r.accroche, images: r.parcours ? [miniatureYoutube(r.parcours[0].id)] : r.miniature ? [r.miniature.src] : r.vitrine ? [r.vitrine.scenes[0].image] : r.ciel ? [r.ciel.demo.affiche] : undefined } };
+  return { title: r.nom, description: r.accroche, openGraph: { title: r.nom, description: r.accroche, images: imageDe(r) } };
 }
 
 // Page de capture d'une ressource gratuite (lien envoyé en message privé Instagram).
 export default async function Capture({ params }: Props) {
-  const r = ressource((await params).slug);
-  if (!r) notFound();
+  const { slug } = await params;
+  const r = ressource(slug);
+  if (!r) {
+    // Adresse tapée avec le mot-clé de la vidéo : /gratuit/jarvis
+    const trouvee = parMot(RESSOURCES, slug);
+    if (trouvee) redirect(`/gratuit/${trouvee.slug}`);
+    notFound();
+  }
   if (r.vitrine) return <PageVitrine r={r} v={r.vitrine} />;
   if (r.ciel) return <PageCiel r={r} c={r.ciel} />;
   return (

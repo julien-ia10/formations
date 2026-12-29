@@ -6,6 +6,7 @@ const DEPOT = 'https://github.com/zheznanohana/nekodrop';
 
 export const nekodrop: Ressource = {
   slug: 'nekodrop',
+  mots: ['AIRDROP'],
   nom: 'Guide NekoDrop : AirDrop sur Windows',
   cree: '2026-12-28',
   titre: 'Reçois tes photos d’iPhone',

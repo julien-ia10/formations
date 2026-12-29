@@ -5,6 +5,7 @@ const D = '/ressources/markitdown';
 
 export const markitdown: Ressource = {
   slug: 'markitdown',
+  mots: ['LIMITE'],
   nom: 'Guide MarkItDown pour Claude',
   cree: '2026-12-28',
   titre: 'Arrête de gaspiller ta limite Claude',

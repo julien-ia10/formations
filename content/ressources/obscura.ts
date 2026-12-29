@@ -7,6 +7,7 @@ const fichier = (nom: string) => `${DEPOT}/releases/latest/download/${nom}`;
 
 export const obscura: Ressource = {
   slug: 'obscura',
+  mots: ['OBSCURA'],
   nom: 'Guide Obscura pour Claude',
   cree: '2026-12-28',
   titre: 'Donne à Claude',

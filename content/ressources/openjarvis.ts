@@ -6,6 +6,7 @@ const DOC = 'https://open-jarvis.github.io/OpenJarvis';
 
 export const openjarvis: Ressource = {
   slug: 'openjarvis',
+  mots: ['JARVIS'],
   nom: 'Guide OpenJarvis',
   cree: '2026-12-28',
   titre: 'Installe ton Jarvis',

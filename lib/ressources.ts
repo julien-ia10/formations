@@ -13,9 +13,10 @@ import { kit3d } from '@/content/ressources/kit-3d-6-prompts';
 import { deepseekSuperagent } from '@/content/ressources/deepseek-superagent';
 
 // Ressources gratuites (lead magnets). Une ressource = un fichier dans content/ressources + une ligne dans RESSOURCES.
-// Tout le reste suit : page de capture (/gratuit/slug), e-mail, page de la ressource, admin, tag Systeme.io.
+// Tout le reste suit : page « lien en bio » (/gratuit, recherche par mot-clé), page de capture (/gratuit/slug), e-mail, page de la ressource, admin, tag Systeme.io.
 export type Ressource = {
   slug: string; // adresse de la page : /gratuit/slug
+  mots: string[]; // mots-clés dits dans la vidéo (page /gratuit) ; le premier est affiché. Un mot = une seule ressource
   nom: string; // nom court : e-mail, admin, tag Systeme.io
   cree: string; // AAAA-MM-JJ
   titre: string; // début du titre de la page de capture
@@ -72,3 +73,7 @@ export const RESSOURCES: Ressource[] = [kit3d, claudeAppelle, nekodrop, obscura,
 export const ressource = (slug: string) => RESSOURCES.find((r) => r.slug === slug);
 export const questionDe = (r: Ressource) => (r.question === undefined ? QUESTION : r.question);
 export const miniatureYoutube = (id: string) => `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+
+// Image 16:9 qui représente une ressource, s'il y en a une.
+export const imageDe = (r: Ressource): string | undefined =>
+  r.parcours ? miniatureYoutube(r.parcours[0].id) : r.miniature?.src ?? r.vitrine?.scenes[0].image ?? r.ciel?.demo.affiche;
