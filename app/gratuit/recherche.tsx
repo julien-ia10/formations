@@ -30,7 +30,7 @@ export function Recherche({ ressources, depart }: { ressources: Carte[]; depart:
         {rien && <p className="bio-rien">Aucune ressource pour « {texte.trim()} ». Vérifie le mot, ou choisis dans la liste.</p>}
         {exacte && (
           <a className="bio-exacte" href={`/gratuit/${exacte.slug}`}>
-            <Image r={exacte} />
+            {exacte.image && <Image r={exacte} />}
             <span className="bio-mot">{exacte.mots[0]}</span>
             <strong>{exacte.nom}</strong>
             <span className="btn">{exacte.bouton}</span>
