@@ -50,6 +50,7 @@ export default async function Acces({ params, searchParams }: Props) {
           <h2>{v.titre}</h2>
           <iframe src={LECTEURS[v.type].lecteur + v.id} title={v.titre} loading="lazy" allow="fullscreen; picture-in-picture; encrypted-media" allowFullScreen />
           <a href={LECTEURS[v.type].page + v.id}>{LECTEURS[v.type].page + v.id}</a>
+          {v.note && <p>{v.note}</p>}
         </section>
       ))}
       {r.parcours && (

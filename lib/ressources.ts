@@ -80,7 +80,7 @@ export type Galerie = {
   mention: string;
 };
 export type Demo = { src: string; affiche: string; soustitres: string; titre: string; legende: string }; // vidéo rangée dans public/
-export type Video = { type: 'loom' | 'youtube'; id: string; titre: string };
+export type Video = { type: 'loom' | 'youtube'; id: string; titre: string; note?: string }; // note : texte sous le lecteur
 export type Etape = { id: string; etape: string; titre: string; duree: string; texte: string };
 export type Question = { texte: string; choix: string[] };
 

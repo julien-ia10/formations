@@ -20,7 +20,15 @@ export const claudeCodeGratuit: Ressource = {
   bouton: 'Recevoir la vidéo et le guide',
   alertes: 5,
   miniature: { src: 'https://i.ytimg.com/vi/gtFOucWCnQI/maxresdefault.jpg', alt: 'Miniature de la vidéo YouTube de Julien : Claude Code gratuit' },
-  videos: [{ type: 'youtube', id: 'gtFOucWCnQI', titre: 'La vidéo complète : 3 façons d’avoir Claude Code gratuitement' }],
+  videos: [
+    { type: 'youtube', id: 'gtFOucWCnQI', titre: 'La vidéo complète : 3 façons d’avoir Claude Code gratuitement' },
+    {
+      type: 'loom',
+      id: '6485abe75020491b93540785a1820c62',
+      titre: 'La vidéo d’installation : le tuto pas à pas',
+      note: 'Dans ce tuto de 16 minutes, tourné sur Mac, j’installe les 3 méthodes avec toi. Ollama est au début, OpenRouter à 7 min 54 et DeepSeek Harness à 11 min 45.',
+    },
+  ],
   contenu: `
 <p>Le principe : tu gardes l’outil Claude Code, avec tes skills et tes commandes, et tu le branches sur un modèle gratuit au lieu des modèles d’Anthropic. Le résultat est un cran en dessous de Claude, mais tu peux continuer à coder quand ta limite est atteinte.</p>
 

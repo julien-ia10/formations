@@ -566,6 +566,7 @@ button.lien.danger { color: #C2410C; }
 .ressource-video h2 { font-size: 19px; line-height: 1.35; margin: 0 0 12px; }
 .ressource-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 14px; background: #14141C; }
 .ressource-video > a { display: none; }
+.ressource-video p { font-size: 17px; line-height: 1.6; margin: 12px 0 0; }
 .ressource-sommaire { margin: 0 0 28px; padding: 18px 20px; border: 1px solid var(--ligne); border-radius: 14px; }
 .ressource-sommaire ul { list-style: none; margin: 8px 0 0; padding: 0; }
 .ressource-sommaire a { display: block; padding: 6px 0; color: var(--texte); text-decoration: none; font-size: 16px; }
