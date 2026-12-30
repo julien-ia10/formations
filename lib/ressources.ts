@@ -11,6 +11,7 @@ import { nekodrop } from '@/content/ressources/nekodrop';
 import { claudeAppelle } from '@/content/ressources/claude-appelle';
 import { kit3d } from '@/content/ressources/kit-3d-6-prompts';
 import { cinquanteProjets } from '@/content/ressources/50-projets-ia';
+import { motion } from '@/content/ressources/motion';
 import { deepseekSuperagent } from '@/content/ressources/deepseek-superagent';
 
 // Ressources gratuites (lead magnets). Une ressource = un fichier dans content/ressources + une ligne dans RESSOURCES.
@@ -26,7 +27,7 @@ export type Ressource = {
   pointsTitre?: string; // petit titre au-dessus de la liste
   points: string[]; // ce que la personne reçoit (6 maximum)
   bouton?: string;
-  miniature?: { src: string; alt: string; legende?: string }; // image 16:9 de la page de capture (miniature de la vidéo)
+  miniature?: { src: string; alt: string; legende?: string; video?: string }; // image 16:9 de la page de capture (miniature de la vidéo) ; video : extrait muet en boucle, rangé dans public/
   videos?: Video[]; // lecteurs en haut de la page de la ressource, dans l'ordre
   mosaique?: { images: { src: string; alt: string }[]; legende: string }; // 3 captures verticales à la place de la miniature (qui sert encore d'image de partage)
   parcours?: Etape[]; // vidéos YouTube à regarder dans l'ordre : miniatures sur la page de capture, liens sur la page de la ressource
@@ -91,7 +92,7 @@ export const QUESTION: Question = {
 };
 
 // La plus récente en premier.
-export const RESSOURCES: Ressource[] = [cinquanteProjets, kit3d, claudeAppelle, nekodrop, obscura, markitdown, openjarvis, gpuGoogle, claudeCodeGratuit, cinqVideosClaude, opensky, kitOpus56, deepseekSuperagent, antiComplaisance];
+export const RESSOURCES: Ressource[] = [motion, cinquanteProjets, kit3d, claudeAppelle, nekodrop, obscura, markitdown, openjarvis, gpuGoogle, claudeCodeGratuit, cinqVideosClaude, opensky, kitOpus56, deepseekSuperagent, antiComplaisance];
 
 export const ressource = (slug: string) => RESSOURCES.find((r) => r.slug === slug);
 export const questionDe = (r: Ressource) => (r.question === undefined ? QUESTION : r.question);
