@@ -28,6 +28,7 @@ export type Ressource = {
   bouton?: string;
   miniature?: { src: string; alt: string; legende?: string }; // image 16:9 de la page de capture (miniature de la vidéo)
   videos?: Video[]; // lecteurs en haut de la page de la ressource, dans l'ordre
+  mosaique?: { images: { src: string; alt: string }[]; legende: string }; // 3 captures verticales à la place de la miniature (qui sert encore d'image de partage)
   parcours?: Etape[]; // vidéos YouTube à regarder dans l'ordre : miniatures sur la page de capture, liens sur la page de la ressource
   pdf?: string; // fichier dans public/, généré par scripts/pdf-ressource.mjs
   fichier?: { src: string; texte: string }; // fichier à télécharger en haut de la page de la ressource

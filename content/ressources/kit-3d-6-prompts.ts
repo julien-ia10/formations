@@ -4,10 +4,19 @@ import { bateau, f1, paris, type Scene } from './kit-3d-prompts';
 
 const D = '/ressources/kit-3d-6-prompts';
 
-const scene = (numero: number, titre: string, intro: string, s: Scene) => `
+// Captures du Reel, placées après l'intro (0) ou après une étape.
+const capture = (fichier: string, alt: string, legende: string) => image(`${D}/${fichier}.webp`, alt, legende, 420, 553);
+const VUES_BATEAU: Record<number, string> = {
+  0: capture('bateau-avant-apres', 'À gauche, le bateau en cubes. À droite, le galion réaliste', 'Du départ en cubes au rendu final.'),
+  3: capture('bateau-etape-3', 'Le galion au soleil couchant, vagues de 2,4 mètres', 'Le rendu à l’étape 3.'),
+  6: capture('bateau-etape-6', 'Le galion dans la tempête, vagues de 17,2 mètres', 'Le rendu à l’étape 6. Le tien sera un peu différent : Claude recrée la scène à chaque fois.'),
+};
+
+const scene = (numero: number, titre: string, intro: string, s: Scene, vues: Record<number, string> = {}) => `
 <h2>${numero}. ${titre}</h2>
 <p>${intro}</p>
-${s.etapes.map((e) => `<h3>${e.titre.replace(/^(Étape \d), (.)/, (_, etape: string, lettre: string) => `${etape} : ${lettre}`)}</h3>${bloc(e.prompt)}`).join('')}
+${vues[0] ?? ''}
+${s.etapes.map((e, i) => `<h3>${e.titre.replace(/^(Étape \d), (.)/, (_, etape: string, lettre: string) => `${etape} : ${lettre}`)}</h3>${bloc(e.prompt)}${(i && vues[i]) || ''}`).join('')}
 <h3>Tout en un seul prompt</h3>
 <p>Pour viser le rendu final d’un coup, dans une nouvelle conversation :</p>
 ${bloc(s.complet)}`;
@@ -29,7 +38,15 @@ export const kit3d: Ressource = {
   ],
   bouton: 'Recevoir le kit',
   alertes: 5,
-  miniature: { src: `${D}/couverture.webp`, alt: 'Illustrations des trois scènes : un bateau pirate, une F1 sous la pluie et Paris la nuit', legende: 'Illustrations des trois scènes du kit.' },
+  miniature: { src: `${D}/couverture.webp`, alt: 'Le bateau pirate du kit : avant et après, étape 3 et étape 6' },
+  mosaique: {
+    images: [
+      { src: `${D}/bateau-avant-apres.webp`, alt: 'À gauche, le bateau en cubes du départ. À droite, le galion réaliste dans la tempête' },
+      { src: `${D}/bateau-etape-3.webp`, alt: 'Étape 3 sur 6, diffusion atmosphérique : le galion au soleil couchant' },
+      { src: `${D}/bateau-etape-6.webp`, alt: 'Étape 6 sur 6, flou de mouvement et étalonnage : le galion dans la tempête' },
+    ],
+    legende: 'Le bateau pirate du Reel : du départ en cubes au rendu final.',
+  },
   contenu: typo(`
 <p>« Rends-le réaliste » ne dit pas à Claude quoi améliorer. Ces prompts lui demandent une seule chose à la fois, avec le bon mot technique : d’abord les formes, puis les matières, la lumière, l’ambiance, les détails et la finition.</p>
 ${image(`${D}/etapes.webp`, 'Les six étapes : les formes, les matières, la lumière, l’ambiance, le détail animé, le cinéma', 'Les six étapes, communes aux trois scènes.', 860, 781)}
@@ -50,7 +67,7 @@ ${image(`${D}/etapes.webp`, 'Les six étapes : les formes, les matières, la lum
 <tr><td>Le prompt complet</td><td>Tu veux le résultat final directement. C’est plus rapide, mais plus difficile à corriger.</td></tr>
 </tbody>
 </table>
-${scene(2, 'Le bateau pirate', 'Un galion dans une tempête, des vagues qui montent jusqu’à 18 mètres, et un kraken à la fin.', bateau)}
+${scene(2, 'Le bateau pirate', 'Un galion dans une tempête, des vagues qui montent jusqu’à 18 mètres, et un kraken à la fin.', bateau, VUES_BATEAU)}
 ${scene(3, 'La F1 sous la pluie', 'Une course de nuit sur piste mouillée, de 0 à 320 km/h, avec un dépassement à la fin.', f1)}
 ${scene(4, 'Paris la nuit', 'Le soleil se couche, les fenêtres s’allument une par une, puis la tour scintille.', paris)}
 

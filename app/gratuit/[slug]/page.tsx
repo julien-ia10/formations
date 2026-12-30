@@ -37,7 +37,13 @@ export default async function Capture({ params }: Props) {
         </p>
         <h1>{r.titre} <span className="surligne">{r.titreSurligne}</span></h1>
         <p className="capture-accroche">{r.accroche}</p>
-        {r.miniature && (
+        {r.mosaique && (
+          <figure className="capture-mosaique">
+            <div>{r.mosaique.images.map((i) => <img key={i.src} src={i.src} alt={i.alt} width={912} height={1200} />)}</div>
+            <figcaption>{r.mosaique.legende}</figcaption>
+          </figure>
+        )}
+        {r.miniature && !r.mosaique && (
           <figure className="capture-miniature">
             <img src={r.miniature.src} alt={r.miniature.alt} width={1280} height={720} />
             {r.miniature.legende && <figcaption>{r.miniature.legende}</figcaption>}
