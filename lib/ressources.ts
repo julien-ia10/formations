@@ -11,6 +11,10 @@ import { nekodrop } from '@/content/ressources/nekodrop';
 import { claudeAppelle } from '@/content/ressources/claude-appelle';
 import { kit3d } from '@/content/ressources/kit-3d-6-prompts';
 import { cinquanteProjets } from '@/content/ressources/50-projets-ia';
+import { skillsClaude } from '@/content/ressources/skills-claude';
+import { magnitude } from '@/content/ressources/magnitude';
+import { certificationClaude } from '@/content/ressources/certification-claude';
+import { awsAmplify } from '@/content/ressources/aws-amplify';
 import { deepseekSuperagent } from '@/content/ressources/deepseek-superagent';
 
 // Ressources gratuites (lead magnets). Une ressource = un fichier dans content/ressources + une ligne dans RESSOURCES.
@@ -79,11 +83,21 @@ export type Galerie = {
   verification: string; // prompt de vérification avant d'installer
   chapitres: Chapitre[];
   mention: string;
+  textes?: TextesGalerie; // absent = « projet », « Les 50 projets »
 };
+export type TextesGalerie = { un: string; plusieurs: string; liste: string; intro: string; recherche: string };
 export type Demo = { src: string; affiche: string; soustitres: string; titre: string; legende: string }; // vidéo rangée dans public/
 export type Video = { type: 'loom' | 'youtube'; id: string; titre: string; note?: string }; // note : texte sous le lecteur
 export type Etape = { id: string; etape: string; titre: string; duree: string; texte: string };
 export type Question = { texte: string; choix: string[] };
+
+export const TEXTES_GALERIE: TextesGalerie = {
+  un: 'projet',
+  plusieurs: 'projets',
+  liste: 'Les 50 projets',
+  intro: 'Chaque projet a une fiche : ce qu’il fait, ce qu’il faut prévoir, et un prompt pour l’essayer. Choisis-en un seul aujourd’hui.',
+  recherche: 'Rechercher : vidéo, CRM, gratuit…',
+};
 
 export const QUESTION: Question = {
   texte: 'Tu es plutôt…',
@@ -91,7 +105,7 @@ export const QUESTION: Question = {
 };
 
 // La plus récente en premier.
-export const RESSOURCES: Ressource[] = [cinquanteProjets, kit3d, claudeAppelle, nekodrop, obscura, markitdown, openjarvis, gpuGoogle, claudeCodeGratuit, cinqVideosClaude, opensky, kitOpus56, deepseekSuperagent, antiComplaisance];
+export const RESSOURCES: Ressource[] = [skillsClaude, magnitude, certificationClaude, awsAmplify, cinquanteProjets, kit3d, claudeAppelle, nekodrop, obscura, markitdown, openjarvis, gpuGoogle, claudeCodeGratuit, cinqVideosClaude, opensky, kitOpus56, deepseekSuperagent, antiComplaisance];
 
 export const ressource = (slug: string) => RESSOURCES.find((r) => r.slug === slug);
 export const questionDe = (r: Ressource) => (r.question === undefined ? QUESTION : r.question);

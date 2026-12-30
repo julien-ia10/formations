@@ -40,7 +40,7 @@ export function PageGalerie({ r, g }: { r: Ressource; g: Galerie }) {
             <li key={c.id}>
               <h3>{c.titre}</h3>
               <p>{c.texte}</p>
-              <p className="galerie-noms">{c.projets.slice(0, 3).map((p) => p.nom).join(', ')} et {c.projets.length - 3} autres</p>
+              <p className="galerie-noms">{c.projets.slice(0, 3).map((p) => p.nom).join(', ')} et {c.projets.length - 3} autre{c.projets.length > 4 ? 's' : ''}</p>
             </li>
           ))}
         </ol>

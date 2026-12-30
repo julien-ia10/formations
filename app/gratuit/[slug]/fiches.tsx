@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import type { Galerie, Projet } from '@/lib/ressources';
+import type { Galerie, Projet, TextesGalerie } from '@/lib/ressources';
 
 const NIVEAUX = ['Tous', 'Facile', 'Moyen', 'Avancé'] as const;
 const sansAccents = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -53,7 +53,7 @@ function Fiche({ p }: { p: Projet }) {
 }
 
 // Page de la ressource : la méthode, les premiers projets conseillés, puis toutes les fiches avec recherche et niveau.
-export function FichesGalerie({ nom, galerie: g }: { nom: string; galerie: Galerie }) {
+export function FichesGalerie({ nom, galerie: g, textes: t }: { nom: string; galerie: Galerie; textes: TextesGalerie }) {
   const [niveau, setNiveau] = useState<(typeof NIVEAUX)[number]>('Tous');
   const [recherche, setRecherche] = useState('');
   const mots = sansAccents(recherche).split(/\s+/).filter(Boolean);
@@ -72,21 +72,21 @@ export function FichesGalerie({ nom, galerie: g }: { nom: string; galerie: Galer
         Julien Massey
       </p>
       <h1>{nom}</h1>
-      <p className="fiches-intro">Chaque projet a une fiche : ce qu’il fait, ce qu’il faut prévoir, et un prompt pour l’essayer. Choisis-en un seul aujourd’hui.</p>
+      <p className="fiches-intro">{t.intro}</p>
 
       <section className="fiches-bloc">
         <h2>Installer sans être développeur</h2>
         <ol className="fiches-etapes">
           <li><h3>Ouvre Claude Code</h3><p>Il est dans l’application Claude, sur ordinateur, onglet Code. Il faut un abonnement Claude, ou <a href="/gratuit/claude-code-gratuit" target="_blank">ce guide pour l’utiliser gratuitement</a>.</p></li>
-          <li><h3>Colle le prompt du projet</h3><p>Claude lit la documentation, t’explique, puis attend ton accord avant d’installer.</p></li>
-          <li><h3>Fais le premier essai</h3><p>Chaque prompt se termine par une petite tâche, pour voir tout de suite si le projet te sert.</p></li>
+          <li><h3>Colle le prompt du {t.un}</h3><p>Claude lit la documentation, t’explique, puis attend ton accord avant d’installer.</p></li>
+          <li><h3>Fais le premier essai</h3><p>Chaque prompt se termine par une petite tâche, pour voir tout de suite si le {t.un} te sert.</p></li>
         </ol>
         <div className="fiches-verifier">
           <div>
             <h3>Avant d’installer, vérifie</h3>
-            <p>Un projet connu n’est pas forcément sans risque. Commence sur un dossier de test, sans mot de passe ni document client. Ce prompt fait une première vérification pour toi.</p>
+            <p>Un {t.un} connu n’est pas forcément sans risque. Commence sur un dossier de test, sans mot de passe ni document client. Ce prompt fait une première vérification pour toi.</p>
           </div>
-          <BoutonCopier texte={g.verification} nom="vérifier un projet" />
+          <BoutonCopier texte={g.verification} nom={`vérifier un ${t.un}`} />
         </div>
       </section>
 
@@ -100,17 +100,17 @@ export function FichesGalerie({ nom, galerie: g }: { nom: string; galerie: Galer
       </section>
 
       <section className="fiches-bloc">
-        <h2>Les 50 projets</h2>
+        <h2>{t.liste}</h2>
         <nav className="fiches-chapitres" aria-label="Chapitres">
           {g.chapitres.map((c) => <a key={c.id} href={`#${c.id}`} onClick={toutVoir}>{c.titre} <span>{c.projets.length}</span></a>)}
         </nav>
         <div className="fiches-filtres">
-          <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Rechercher : vidéo, CRM, gratuit…" aria-label="Rechercher un projet" />
+          <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder={t.recherche} aria-label={`Rechercher un ${t.un}`} />
           <div role="group" aria-label="Niveau">
             {NIVEAUX.map((n) => <button type="button" key={n} aria-pressed={niveau === n} onClick={() => setNiveau(n)}>{n}</button>)}
           </div>
         </div>
-        <p className="fiches-nb" role="status">{nb === tous.length ? '' : nb ? `${nb} projet${nb > 1 ? 's' : ''}` : 'Aucun projet. Essaie un autre mot.'}</p>
+        <p className="fiches-nb" role="status">{nb === tous.length ? '' : nb ? `${nb} ${nb > 1 ? t.plusieurs : t.un}` : `Aucun ${t.un}. Essaie un autre mot.`}</p>
         {chapitres.map((c) => c.vus.length > 0 && (
           <section key={c.id} id={c.id} className="fiches-chapitre">
             <h2>{c.titre}</h2>

@@ -1,5 +1,5 @@
 import { notFound, redirect } from 'next/navigation';
-import { miniatureYoutube, ressource } from '@/lib/ressources';
+import { miniatureYoutube, ressource, TEXTES_GALERIE } from '@/lib/ressources';
 import { cleValable } from '@/lib/lien-ressource';
 import { nettoyerHtml, slugifier } from '@/lib/contenu';
 import { FichesGalerie } from '../fiches';
@@ -33,7 +33,7 @@ export default async function Acces({ params, searchParams }: Props) {
   const r = ressource((await params).slug);
   if (!r) notFound();
   if (!cleValable(r.slug, String((await searchParams).cle ?? ''))) redirect(`/gratuit/${r.slug}`);
-  if (r.galerie) return <FichesGalerie nom={r.nom} galerie={r.galerie} />;
+  if (r.galerie) return <FichesGalerie nom={r.nom} galerie={r.galerie} textes={r.galerie.textes ?? TEXTES_GALERIE} />;
   const { html, titres } = avecSommaire(nettoyerHtml(r.contenu, { images: true }));
   return (
     <main className={r.vitrine ? 'ressource nuit' : r.ciel ? 'ressource nuit ciel' : 'ressource'}>
