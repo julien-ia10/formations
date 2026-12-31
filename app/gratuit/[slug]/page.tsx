@@ -6,6 +6,7 @@ import { PageVitrine } from './vitrine';
 import { PageCiel } from './ciel';
 import { PageGalerie } from './galerie';
 import { Formulaire } from './formulaire';
+import { VideoBoucle } from './video-boucle';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -45,7 +46,9 @@ export default async function Capture({ params }: Props) {
         )}
         {r.miniature && !r.mosaique && (
           <figure className="capture-miniature">
-            <img src={r.miniature.src} alt={r.miniature.alt} width={1280} height={720} />
+            {r.miniature.video
+              ? <VideoBoucle src={r.miniature.video} affiche={r.miniature.src} titre={r.nom} />
+              : <img src={r.miniature.src} alt={r.miniature.alt} width={1280} height={720} />}
             {r.miniature.legende && <figcaption>{r.miniature.legende}</figcaption>}
           </figure>
         )}
